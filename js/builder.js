@@ -19,6 +19,13 @@
   const contract = DATA.CONTRACT_MAP[slug];
   const storageKey = 'cbp_draft_' + slug;
   const globalJurKey = 'cbp_preferred_jurisdiction';
+  const globalFontKey = 'cbp_preferred_doc_font';
+
+  const ALLOWED_FONTS = {
+    'doc-font-naskh': 'نسخ رسمي (Amiri / Naskh)',
+    'doc-font-ruqaa': 'رقعة أنيق (Aref Ruqaa)',
+    'doc-font-modern': 'حديث واضح (Cairo)'
+  };
 
   const formMount = document.getElementById('builderFormMount');
   const paperEl = document.getElementById('a4Paper');
@@ -28,12 +35,15 @@
   if (!formMount || !paperEl) return;
 
   let state = {
-    jurisdiction: 'general',
+    jurisdiction: contract.defaultJurisdiction && DATA.JURISDICTIONS[contract.defaultJurisdiction]
+      ? contract.defaultJurisdiction
+      : 'general',
     values: {},
     extraClauses: '',
     showBasmala: true,
     showWitnesses: true,
-    fontSize: 'font-md'
+    fontSize: 'font-md',
+    docFont: 'doc-font-naskh'
   };
 
   function escapeHtml(str) {
@@ -66,6 +76,16 @@
   function loadInitialState() {
     const params = new URLSearchParams(window.location.search);
     const demoJur = params.get('demo');
+
+    try {
+      const savedFont = localStorage.getItem(globalFontKey);
+      if (savedFont && ALLOWED_FONTS[savedFont]) {
+        state.docFont = savedFont;
+      }
+    } catch (e) {
+      // ignore
+    }
+
     if (demoJur && DATA.JURISDICTIONS[demoJur] && contract.sampleData && contract.sampleData[demoJur]) {
       state.jurisdiction = demoJur;
       state.values = { ...contract.sampleData[demoJur] };
@@ -74,9 +94,13 @@
     }
 
     try {
-      const preferred = localStorage.getItem(globalJurKey);
-      if (preferred && DATA.JURISDICTIONS[preferred]) {
-        state.jurisdiction = preferred;
+      if (contract.defaultJurisdiction && DATA.JURISDICTIONS[contract.defaultJurisdiction]) {
+        state.jurisdiction = contract.defaultJurisdiction;
+      } else {
+        const preferred = localStorage.getItem(globalJurKey);
+        if (preferred && DATA.JURISDICTIONS[preferred]) {
+          state.jurisdiction = preferred;
+        }
       }
       const raw = localStorage.getItem(storageKey);
       if (raw) {
@@ -92,6 +116,7 @@
           if (typeof saved.showBasmala === 'boolean') state.showBasmala = saved.showBasmala;
           if (typeof saved.showWitnesses === 'boolean') state.showWitnesses = saved.showWitnesses;
           if (saved.fontSize) state.fontSize = saved.fontSize;
+          if (saved.docFont && ALLOWED_FONTS[saved.docFont]) state.docFont = saved.docFont;
           updateSaveStatus('تم استرجاع مسودتك المحفوظة');
           return;
         }
@@ -100,7 +125,6 @@
       // Ignore storage errors
     }
 
-    // Default today's date only if empty? Leave doc_date empty for blank print option OR set today.
     state.values.doc_date = state.values.doc_date || DATA.todayISO();
     updateSaveStatus('حفظ تلقائي محلي مفعّل');
   }
@@ -117,14 +141,26 @@
           showBasmala: state.showBasmala,
           showWitnesses: state.showWitnesses,
           fontSize: state.fontSize,
+          docFont: state.docFont,
           updatedAt: new Date().toISOString()
         }));
-        localStorage.setItem(globalJurKey, state.jurisdiction);
+        if (!contract.defaultJurisdiction) {
+          localStorage.setItem(globalJurKey, state.jurisdiction);
+        }
+        localStorage.setItem(globalFontKey, state.docFont);
         updateSaveStatus(`تم الحفظ محلياً ${formatTimeNow()}`);
       } catch (e) {
         updateSaveStatus('الحفظ المحلي غير متاح');
       }
     }, 240);
+  }
+
+  function syncFontSwitcherUI() {
+    document.querySelectorAll('[data-doc-font]').forEach((btn) => {
+      const isActive = btn.getAttribute('data-doc-font') === state.docFont;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
   }
 
   function getFieldLabel(field, jur) {
@@ -356,9 +392,208 @@
     return raw && String(raw).trim() !== '' ? String(raw).trim() : '........................';
   }
 
+  function renderSaudiSanad(jur, extraHtml, witnessesHtml) {
+    const rawAmount = state.values.amount_num && String(state.values.amount_num).trim() !== ''
+      ? escapeHtml(String(state.values.amount_num).trim())
+      : '..................';
+    const hijriLine = state.values.hijri_date && String(state.values.hijri_date).trim() !== ''
+      ? `<div><strong>الموافق هجرياً:</strong> ${htmlValue('hijri_date')}</div>`
+      : `<div><strong>الموافق هجرياً:</strong> ${htmlValue('hijri_date')}</div>`;
+    const reasonBlock = `<div><strong>سبب السند / القيمة وصلتنا:</strong> ${htmlValue('reason')}</div>`;
+    const noteText = contract.jurisdictionNotes[state.jurisdiction] || 'تنويه قانوني: هذا النموذج استرشادي للتنظيم والصياغة فقط وللمراجعة المختصة.';
+
+    return `
+      <div class="a4-inner-frame sanad-frame">
+        ${state.showBasmala ? '<div class="doc-basmala">بسم الله الرحمن الرحيم</div>' : ''}
+
+        <header class="doc-header sanad-header">
+          <div class="sanad-top-grid">
+            <div class="sanad-top-meta">
+              <div><strong>مكان الإنشاء:</strong> ${htmlValue('doc_city')}</div>
+              <div><strong>تاريخ الإنشاء:</strong> ${htmlValue('doc_date')}</div>
+              ${hijriLine}
+              <div><strong>رقم السند:</strong> ${htmlValue('doc_ref')}</div>
+            </div>
+            <div class="sanad-title-col">
+              <h2 class="doc-title sanad-title">سند لأمر</h2>
+              <div class="doc-subtitle">وفق الشكل التنظيمي المعمول به في المملكة العربية السعودية (نموذج استرشادي)</div>
+            </div>
+            <div class="sanad-amount-box">
+              <span class="sanad-amount-label">المبلغ (ريال سعودي)</span>
+              <strong class="sanad-amount-value">${rawAmount}</strong>
+              <span class="sanad-amount-currency">ر.س / SAR</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="sanad-promise-box">
+          <p class="sanad-promise-text">
+            أتعهد أنا الموقع أدناه تعهداً <strong>غير معلق على شرط</strong> بأن أدفع بموجب هذا <strong>السند لأمر</strong> لأمر المستفيد السيد/السادة: ${htmlValue('p2_name')}، رقم الهوية الوطنية / السجل التجاري: ${htmlValue('p2_id')}، مبلغاً وقدره: <strong>${htmlValue('amount_num')}</strong> ريال سعودي (فقط وقدره كتابةً: ${htmlValue('amount_words')} لا غير)، وذلك في موعد الاستحقاق الموافق: ${htmlValue('due_date')}، وفي مكان الوفاء: ${htmlValue('payment_place')}، (${htmlValue('payment_clause')}).
+          </p>
+          <div class="sanad-reason-row">${reasonBlock}</div>
+        </section>
+
+        <table class="doc-parties-table">
+          <thead>
+            <tr>
+              <th>بيانات المحرّر (المدين)</th>
+              <th>بيانات المستفيد (الدائن)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div><strong>الاسم الكامل:</strong> ${htmlValue('p1_name')}</div>
+                <div><strong>الهوية الوطنية / الإقامة:</strong> ${htmlValue('p1_id')}</div>
+                <div><strong>رقم الجوال:</strong> ${htmlValue('p1_phone')}</div>
+                <div><strong>العنوان الوطني:</strong> ${htmlValue('p1_address')}</div>
+              </td>
+              <td>
+                <div><strong>الاسم / المنشأة:</strong> ${htmlValue('p2_name')}</div>
+                <div><strong>الهوية / السجل التجاري:</strong> ${htmlValue('p2_id')}</div>
+                <div><strong>رقم الجوال:</strong> ${htmlValue('p2_phone')}</div>
+                <div><strong>العنوان:</strong> ${htmlValue('p2_address')}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        ${extraHtml}
+
+        <div class="doc-signatures sanad-sig-row">
+          <div class="sig-box sanad-maker-sig">
+            <h4>إقرار وتوقيع المحرّر (المدين)</h4>
+            <div class="sig-line">الاسم: ${htmlValue('p1_name')}</div>
+            <div class="sig-line">رقم الهوية الوطنية / الإقامة: ${htmlValue('p1_id')}</div>
+            <div class="sig-space"></div>
+            <div class="sig-caption">توقيع المحرّر / البصمة / الختم</div>
+          </div>
+          <div class="sig-box">
+            <h4>ختم أو استلام المستفيد (اختياري)</h4>
+            <div class="sig-line">الاسم: ${htmlValue('p2_name')}</div>
+            <div class="sig-line">تاريخ التحرير: ${htmlValue('doc_date')}</div>
+            <div class="sig-space"></div>
+            <div class="sig-caption">توقيع / ختم المستفيد</div>
+          </div>
+        </div>
+
+        ${witnessesHtml}
+
+        <div class="doc-jurisdiction-note"><strong>تنويه قانوني:</strong> ${escapeHtml(noteText)}</div>
+
+        <div class="doc-footer-note">
+          تم إنشاء هذه الوثيقة الاسترشادية عبر منصة «${escapeHtml(DATA.SITE_CONFIG.name)}» — نموذج استرشادي للمراجعة المختصة ولا يُغني عن منصة «نافذ» المعتمدة.
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEgyptAmana(jur, extraHtml, witnessesHtml) {
+    const noteText = contract.jurisdictionNotes[state.jurisdiction] || 'تنويه قانوني: هذا النموذج استرشادي للتنظيم فقط ولا يُغني عن استشارة محامٍ مختص.';
+
+    return `
+      <div class="a4-inner-frame amana-frame">
+        ${state.showBasmala ? '<div class="doc-basmala">بسم الله الرحمن الرحيم</div>' : ''}
+
+        <header class="doc-header">
+          <h2 class="doc-title amana-title">إيصال أمانة</h2>
+          <div class="doc-subtitle">صياغة رسمية مصرية معتادة — نموذج استرشادي</div>
+          <div class="doc-meta-row">
+            <span>تحريراً في: ${htmlValue('doc_date')}</span>
+            <span>المحافظة / المدينة: ${htmlValue('doc_city')}</span>
+            <span>رقم الإيصال: ${htmlValue('doc_ref')}</span>
+          </div>
+        </header>
+
+        <section class="amana-body">
+          <p class="amana-text">
+            أقرّ أنا / ${htmlValue('p1_name')}<br>
+            المقيم في / ${htmlValue('p1_address')}<br>
+            وأحمل بطاقة رقم قومي / ${htmlValue('p1_id')} &nbsp;—&nbsp; رقم الهاتف / ${htmlValue('p1_phone')}<br>
+            بأنني قد استلمت من السيد / ${htmlValue('p2_name')} (المقيم في: ${htmlValue('p2_address')} — رقم قومي: ${htmlValue('p2_id')})<br>
+            مبلغاً وقدره / <strong>${htmlValue('amount_num')}</strong> (فقط وقدره كتابةً: ${htmlValue('amount_words')} لا غير)<br>
+            وذلك على سبيل الأمانة لتوصيله وتسليمه إلى السيد / ${htmlValue('third_party_name')} (المقيم في: ${htmlValue('third_party_address')} — رقم قومي: ${htmlValue('third_party_id')})، وفي حالة عدم توصيله أكون خائناً للأمانة وأتحمل كافة المسؤولية المدنية والجنائية المترتبة على ذلك.<br>
+            <strong>وهذا إيصال مني بالاستلام.</strong>
+          </p>
+        </section>
+
+        ${extraHtml}
+
+        <div class="amana-sig-grid">
+          <div class="sig-box amana-maker-box">
+            <h4>المُقِر بما فيه (المستلِم)</h4>
+            <div class="sig-line">الاسم الرباعي: ${htmlValue('p1_name')}</div>
+            <div class="sig-line">الرقم القومي: ${htmlValue('p1_id')}</div>
+            <div class="sig-line">التاريخ: ${htmlValue('doc_date')}</div>
+            <div class="sig-space"></div>
+            <div class="sig-caption">التوقيع</div>
+          </div>
+          <div class="sig-box thumbprint-box-wrap">
+            <h4>بصمة الإبهام</h4>
+            <div class="thumbprint-box" aria-label="خانة بصمة الإبهام">
+              <span>بصمة إبهام اليد اليمنى للمُقِر</span>
+            </div>
+          </div>
+        </div>
+
+        ${witnessesHtml}
+
+        <div class="doc-jurisdiction-note"><strong>تنويه قانوني مهم:</strong> ${escapeHtml(noteText)}</div>
+
+        <div class="doc-footer-note">
+          تم إنشاء هذه الوثيقة الاسترشادية عبر منصة «${escapeHtml(DATA.SITE_CONFIG.name)}» — نموذج استرشادي للمراجعة القانونية المختصة، ويُرجى عدم ترك أي خانة فارغة عند التوقيع.
+        </div>
+      </div>
+    `;
+  }
+
   function renderPaper() {
     const jur = DATA.JURISDICTIONS[state.jurisdiction];
-    paperEl.className = `a4-paper ${state.fontSize}`;
+    paperEl.className = `a4-paper ${state.fontSize} ${state.docFont}`;
+
+    const extraHtml = state.extraClauses && state.extraClauses.trim() !== ''
+      ? `<div class="doc-extra-box">
+           <div class="doc-article-title">شروط وبنود إضافية متفق عليها:</div>
+           <div>${escapeHtml(state.extraClauses.trim()).replace(/\n/g, '<br>')}</div>
+         </div>`
+      : '';
+
+    const witnessIdLabel = contract.customLayout === 'egypt-amana'
+      ? 'الرقم القومي'
+      : contract.customLayout === 'saudi-sanad'
+        ? 'رقم الهوية / الإقامة'
+        : jur.idLabel;
+
+    const witnessesHtml = state.showWitnesses
+      ? `<div class="doc-witnesses">
+           <div class="sig-box">
+             <h4>الشاهد الأول</h4>
+             <div class="sig-line">الاسم: .................................</div>
+             <div class="sig-line">${escapeHtml(witnessIdLabel)}: ...................</div>
+             <div class="sig-space"></div>
+             <div class="sig-caption">التوقيع</div>
+           </div>
+           <div class="sig-box">
+             <h4>الشاهد الثاني</h4>
+             <div class="sig-line">الاسم: .................................</div>
+             <div class="sig-line">${escapeHtml(witnessIdLabel)}: ...................</div>
+             <div class="sig-space"></div>
+             <div class="sig-caption">التوقيع</div>
+           </div>
+         </div>`
+      : '';
+
+    if (contract.customLayout === 'saudi-sanad') {
+      paperEl.innerHTML = renderSaudiSanad(jur, extraHtml, witnessesHtml);
+      syncFontSwitcherUI();
+      return;
+    }
+
+    if (contract.customLayout === 'egypt-amana') {
+      paperEl.innerHTML = renderEgyptAmana(jur, extraHtml, witnessesHtml);
+      syncFontSwitcherUI();
+      return;
+    }
 
     const articles = contract.articles(htmlValue, jur);
     const preambleHtml = contract.preamble(htmlValue, jur);
@@ -372,30 +607,6 @@
     const p2Id = htmlValue('p2_id');
     const p2Phone = htmlValue('p2_phone');
     const p2Addr = htmlValue('p2_address');
-
-    const extraHtml = state.extraClauses && state.extraClauses.trim() !== ''
-      ? `<div class="doc-extra-box">
-           <div class="doc-article-title">شروط وبنود إضافية متفق عليها:</div>
-           <div>${escapeHtml(state.extraClauses.trim()).replace(/\n/g, '<br>')}</div>
-         </div>`
-      : '';
-
-    const witnessesHtml = state.showWitnesses
-      ? `<div class="doc-witnesses">
-           <div class="sig-box">
-             <h4>الشاهد الأول</h4>
-             <div class="sig-line">الاسم: .................................</div>
-             <div class="sig-line">${escapeHtml(jur.idLabel)}: ...................</div>
-             <div class="sig-space"></div>
-           </div>
-           <div class="sig-box">
-             <h4>الشاهد الثاني</h4>
-             <div class="sig-line">الاسم: .................................</div>
-             <div class="sig-line">${escapeHtml(jur.idLabel)}: ...................</div>
-             <div class="sig-space"></div>
-           </div>
-         </div>`
-      : '';
 
     paperEl.innerHTML = `
       <div class="a4-inner-frame">
@@ -456,13 +667,13 @@
             <h4>${escapeHtml(contract.party1Label)}</h4>
             <div class="sig-line">الاسم: ${p1Name}</div>
             <div class="sig-space"></div>
-            <div style="font-size:0.8em;color:#64748b;margin-top:4px;">التوقيع / الختم</div>
+            <div class="sig-caption">التوقيع / الختم</div>
           </div>
           <div class="sig-box">
             <h4>${escapeHtml(contract.party2Label)}</h4>
             <div class="sig-line">الاسم: ${p2Name}</div>
             <div class="sig-space"></div>
-            <div style="font-size:0.8em;color:#64748b;margin-top:4px;">التوقيع / الختم</div>
+            <div class="sig-caption">التوقيع / الختم</div>
           </div>
         </div>
 
@@ -473,13 +684,55 @@
         </div>
       </div>
     `;
+    syncFontSwitcherUI();
   }
 
   function buildPlainText() {
     const jur = DATA.JURISDICTIONS[state.jurisdiction];
-    const articles = contract.articles(plainValue, jur);
     const lines = [];
     if (state.showBasmala) lines.push('بسم الله الرحمن الرحيم', '');
+
+    if (contract.customLayout === 'saudi-sanad') {
+      lines.push('سند لأمر (المملكة العربية السعودية — نموذج استرشادي)');
+      lines.push(`مكان الإنشاء: ${plainValue('doc_city')} | تاريخ الإنشاء: ${plainValue('doc_date')} | هجري: ${plainValue('hijri_date')} | رقم السند: ${plainValue('doc_ref')}`);
+      lines.push(`المبلغ: ${plainValue('amount_num')} ريال سعودي`);
+      lines.push('────────────────────────────────');
+      lines.push(`أتعهد أنا الموقع أدناه تعهداً غير معلق على شرط بأن أدفع بموجب هذا السند لأمر لأمر المستفيد السيد/السادة: ${plainValue('p2_name')}، هوية/سجل رقم: ${plainValue('p2_id')}، مبلغاً وقدره: ${plainValue('amount_num')} ريال سعودي (فقط وقدره كتابةً: ${plainValue('amount_words')} لا غير)، وذلك في موعد الاستحقاق الموافق: ${plainValue('due_date')}، وفي مكان الوفاء: ${plainValue('payment_place')}، (${plainValue('payment_clause')}).`);
+      lines.push(`سبب السند / القيمة وصلتنا: ${plainValue('reason')}`, '');
+      lines.push(`[المحرّر (المدين)] الاسم: ${plainValue('p1_name')} | الهوية/الإقامة: ${plainValue('p1_id')} | الجوال: ${plainValue('p1_phone')} | العنوان: ${plainValue('p1_address')}`);
+      lines.push(`[المستفيد (الدائن)] الاسم: ${plainValue('p2_name')} | الهوية/السجل: ${plainValue('p2_id')} | الجوال: ${plainValue('p2_phone')} | العنوان: ${plainValue('p2_address')}`, '');
+      if (state.extraClauses && state.extraClauses.trim() !== '') {
+        lines.push('شروط وبنود إضافية متفق عليها:', state.extraClauses.trim(), '');
+      }
+      lines.push('توقيع المحرّر (المدين): ...................');
+      if (state.showWitnesses) {
+        lines.push('الشاهد الأول: ................... | التوقيع: ...................');
+        lines.push('الشاهد الثاني: ................... | التوقيع: ...................');
+      }
+      lines.push('', 'تنويه قانوني: نموذج استرشادي للمراجعة المختصة ولا يُغني عن منصة «نافذ» المعتمدة.');
+      lines.push(`— أُعدّ عبر: ${DATA.SITE_CONFIG.name}`, `${DATA.SITE_CONFIG.baseUrl}/contracts/${slug}.html`);
+      return lines.join('\n');
+    }
+
+    if (contract.customLayout === 'egypt-amana') {
+      lines.push('إيصال أمانة (صياغة رسمية مصرية — نموذج استرشادي)');
+      lines.push(`التاريخ: ${plainValue('doc_date')} | المحافظة: ${plainValue('doc_city')} | رقم الإيصال: ${plainValue('doc_ref')}`);
+      lines.push('────────────────────────────────');
+      lines.push(`أقرّ أنا / ${plainValue('p1_name')} المقيم في / ${plainValue('p1_address')} وأحمل بطاقة رقم قومي / ${plainValue('p1_id')} (هاتف: ${plainValue('p1_phone')})، بأنني قد استلمت من السيد / ${plainValue('p2_name')} (رقم قومي: ${plainValue('p2_id')} — المقيم في: ${plainValue('p2_address')}) مبلغاً وقدره / ${plainValue('amount_num')} (فقط: ${plainValue('amount_words')} لا غير)، وذلك على سبيل الأمانة لتوصيله وتسليمه إلى السيد / ${plainValue('third_party_name')} (المقيم في: ${plainValue('third_party_address')} — رقم قومي: ${plainValue('third_party_id')})، وفي حالة عدم توصيله أكون خائناً للأمانة وأتحمل كافة المسؤولية المدنية والجنائية المترتبة على ذلك، وهذا إيصال مني بالاستلام.`, '');
+      if (state.extraClauses && state.extraClauses.trim() !== '') {
+        lines.push('شروط وبنود إضافية متفق عليها:', state.extraClauses.trim(), '');
+      }
+      lines.push(`توقيع المُقِر بما فيه: ................... | بصمة الإبهام: [      ]`);
+      if (state.showWitnesses) {
+        lines.push('الشاهد الأول: ................... | الرقم القومي: ................... | التوقيع: ...................');
+        lines.push('الشاهد الثاني: ................... | الرقم القومي: ................... | التوقيع: ...................');
+      }
+      lines.push('', 'تنويه قانوني: نموذج استرشادي للمراجعة القانونية المختصة، ويُرجى عدم ترك أي خانة فارغة عند التوقيع.');
+      lines.push(`— أُعدّ عبر: ${DATA.SITE_CONFIG.name}`, `${DATA.SITE_CONFIG.baseUrl}/contracts/${slug}.html`);
+      return lines.join('\n');
+    }
+
+    const articles = contract.articles(plainValue, jur);
     lines.push(contract.title);
     lines.push(jur.subtitle);
     lines.push(`التاريخ: ${plainValue('doc_date')} | المدينة: ${plainValue('doc_city')} | المرجع: ${plainValue('doc_ref')}`);
@@ -558,6 +811,18 @@
     document.querySelectorAll('[data-action="print"]').forEach((btn) => btn.addEventListener('click', triggerPrint));
     document.querySelectorAll('[data-action="copy"]').forEach((btn) => btn.addEventListener('click', copyContractText));
     document.querySelectorAll('[data-action="whatsapp"]').forEach((btn) => btn.addEventListener('click', shareWhatsApp));
+
+    // Arabic Document Font Switcher (syncs preview A4 + @media print)
+    document.querySelectorAll('[data-doc-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextFont = btn.getAttribute('data-doc-font');
+        if (!nextFont || !ALLOWED_FONTS[nextFont]) return;
+        state.docFont = nextFont;
+        renderPaper();
+        scheduleSave();
+        toast(`تم تغيير خط الورقة إلى: ${ALLOWED_FONTS[nextFont]}`);
+      });
+    });
 
     // Mobile Tabs
     const tabBtns = document.querySelectorAll('.mobile-tab-btn[data-view]');

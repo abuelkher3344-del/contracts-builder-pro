@@ -30,6 +30,8 @@
   .mobile-builder-tabs,
   .form-panel,
   .preview-toolbar,
+  .preview-font-bar,
+  .theme-toggle,
   .mobile-sticky-bar,
   .seo-summary-box,
   .related-section,
@@ -88,6 +90,20 @@
     background: #ffffff !important;
   }
 
+  /* Enforce selected Arabic font strictly in Print / PDF */
+  .a4-paper.doc-font-naskh,
+  .a4-paper.doc-font-naskh * {
+    font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', Georgia, serif !important;
+  }
+  .a4-paper.doc-font-ruqaa,
+  .a4-paper.doc-font-ruqaa * {
+    font-family: 'Aref Ruqaa', 'Amiri', Georgia, serif !important;
+  }
+  .a4-paper.doc-font-modern,
+  .a4-paper.doc-font-modern * {
+    font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif !important;
+  }
+
   .a4-inner-frame {
     border: 1.5pt solid #0f294a !important;
     outline: 0.75pt solid #b48a3e !important;
@@ -122,9 +138,25 @@
   .doc-extra-box,
   .doc-jurisdiction-note,
   .doc-signatures,
-  .doc-witnesses {
+  .doc-witnesses,
+  .sanad-amount-box,
+  .sanad-promise-box,
+  .amana-body,
+  .amana-sig-grid,
+  .thumbprint-box {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .sanad-amount-box,
+  .sanad-promise-box,
+  .amana-body {
+    border-color: #0f294a !important;
+  }
+
+  .thumbprint-box {
+    border: 1.5pt dashed #334155 !important;
+    background: #ffffff !important;
   }
 
   .doc-footer-note {

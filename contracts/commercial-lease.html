@@ -29,10 +29,13 @@
   <meta name="twitter:description" content="أنشئ عقد إيجار محل أو مكتب تجاري بصياغة رسمية متكاملة تشمل النشاط التجاري، فترة السماح، التأمين، والزيادة السنوية.">
   <meta name="twitter:image" content="https://abuelkher3344-del.github.io/contracts-builder-pro/assets/og-feature-1200x630.png">
 
-  <!-- الخطوط العربية المريحة للعين -->
+  <!-- الخطوط العربية الأصيلة (Cairo / Amiri / Noto Naskh Arabic / Aref Ruqaa) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- تطبيق الوضع الليلي/النهاري فوراً بدون وميض -->
+  <script>(function(){try{var t=localStorage.getItem('cbp_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/print.css">
@@ -53,15 +56,19 @@
 
     <nav aria-label="التنقل الرئيسي">
       <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html#catalog">جميع العقود (31)</a></li>
-        <li><a href="../index.html#apps">تطبيقاتنا</a></li>
-        <li><a href="../index.html#sites">مواقعنا</a></li>
+        <li><a href="../index.html#catalog">جميع العقود (37)</a></li>
+        <li><a href="../index.html#platforms">المنصات والتطبيقات</a></li>
         <li><a href="../index.html#faq">الأسئلة الشائعة</a></li>
         <li><a href="../privacy.html">الخصوصية</a></li>
       </ul>
     </nav>
 
     <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="التبديل إلى الوضع الليلي" aria-pressed="false">
+        <span class="icon-moon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <span class="icon-sun"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <span class="theme-toggle-label">الوضع الليلي</span>
+      </button>
       <a class="btn btn-primary btn-sm" href="../index.html#catalog">تصفّح النماذج</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
     </div>
@@ -131,8 +138,17 @@
         </div>
       </div>
 
+      <div class="preview-font-bar no-print" role="group" aria-label="اختيار خط الورقة والطباعة">
+        <span class="preview-font-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg> خط الورقة والطباعة:</span>
+        <div class="font-segmented" id="docFontSwitcher">
+          <button type="button" class="font-btn active" data-doc-font="doc-font-naskh" aria-pressed="true">نسخ رسمي</button>
+          <button type="button" class="font-btn" data-doc-font="doc-font-ruqaa" aria-pressed="false">رقعة أنيق</button>
+          <button type="button" class="font-btn" data-doc-font="doc-font-modern" aria-pressed="false">حديث واضح</button>
+        </div>
+      </div>
+
       <div class="a4-scroll-wrap">
-        <article class="a4-paper font-md" id="a4Paper" aria-label="مستند العقد الجاهز للطباعة">
+        <article class="a4-paper font-md doc-font-naskh" id="a4Paper" aria-label="مستند العقد الجاهز للطباعة">
           <div class="a4-inner-frame">
             <h2 class="doc-title">عقد إيجار تجاري</h2>
             <p class="doc-preamble">عقد تأجير محل أو مكتب أو مستودع تجاري مع تحديد النشاط، فترة السماح للتجهيز، الضريبة، والزيادة السنوية.</p>
@@ -209,28 +225,28 @@
     </div>
     <div class="contracts-grid">
       
-        <a class="contract-card" href="residential-lease.html">
+        <a class="contract-card" href="apartment-lease.html">
           <div class="card-top"><span class="card-cat-pill">العقارات والإيجارات</span></div>
-          <h4>عقد إيجار سكني</h4>
-          <p>عقد إيجار شقة أو فيلا أو وحدة سكنية يشمل الإيجار الشهري/السنوي، التأمين، المرافق، والصيانة.</p>
+          <h4>عقد إيجار شقة سكنية</h4>
+          <p>نموذج مستقل مخصص لتأجير شقة سكنية يشمل الدور ورقم الشقة، التأثيث، صيانة العمارة والمصعد، العدادات، والتأمين.</p>
           <div class="card-cta"><span>فتح النموذج</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></div>
         </a>
-        <a class="contract-card" href="property-sale.html">
+        <a class="contract-card" href="villa-lease.html">
           <div class="card-top"><span class="card-cat-pill">العقارات والإيجارات</span></div>
-          <h4>عقد بيع عقار</h4>
-          <p>عقد بيع شقة أو أرض أو فيلا يشمل بيانات الصك والمساحة والحدود وطريقة السداد وإقرار خلو العقار من الرهن.</p>
+          <h4>عقد إيجار فيلا سكنية</h4>
+          <p>عقد مستقل مخصص لتأجير فيلا مستقلة أو دوبلكس أو تاون هاوس شامل الملاحق والحديقة والمسبح وصيانة التكييف والمرافق.</p>
           <div class="card-cta"><span>فتح النموذج</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></div>
         </a>
-        <a class="contract-card" href="property-eviction-handover.html">
+        <a class="contract-card" href="building-lease.html">
           <div class="card-top"><span class="card-cat-pill">العقارات والإيجارات</span></div>
-          <h4>محضر إخلاء وتسليم عقار</h4>
-          <p>محضر رسمي لإنهاء الإيجار وإثبات استلام الوحدة خالية وسليمة مع تصفية العدادات والتأمين.</p>
+          <h4>عقد إيجار عمارة كاملة</h4>
+          <p>عقد مستقل لتأجير مبنى أو عمارة كاملة (للاستثمار والتشغيل أو سكن الموظفين أو مقر شركة) شامل عدد الأدوار والوحدات وصلاحية التأجير من الباطن.</p>
           <div class="card-cta"><span>فتح النموذج</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></div>
         </a>
-        <a class="contract-card" href="property-deposit-agreement.html">
+        <a class="contract-card" href="shop-lease.html">
           <div class="card-top"><span class="card-cat-pill">العقارات والإيجارات</span></div>
-          <h4>اتفاقية عربون عقاري</h4>
-          <p>إيصال واتفاقية عربون لحجز عقار (شراء أو إيجار) مع تحديد المهلة وشروط رد العربون أو احتسابه.</p>
+          <h4>عقد إيجار محل تجاري</h4>
+          <p>عقد مستقل لتأجير محل أو معرض تجاري يحدد رقم المحل والواجهة والنشاط وفترة السماح واللوحة الإعلانية والضريبة والزيادة السنوية.</p>
           <div class="card-cta"><span>فتح النموذج</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></div>
         </a>
     </div>
@@ -245,17 +261,18 @@
 </div>
 
 
-<section class="section sister-section no-print" id="sites">
+<section class="section apps-section no-print" id="platforms">
   <div class="container">
     <div class="section-header">
       <div>
-        <span class="section-kicker">مواقعنا الرسمية وخدماتنا</span>
-        <h2 class="section-title">تعرّف على مواقعنا الشقيقة</h2>
-        <p class="section-desc">بوابة التطبيقات الرسمية وخدمة نقل العفش والأثاث.</p>
+        <span class="section-kicker">منظومة أبو الخير للتقنية</span>
+        <h2 class="section-title">تطبيقات ومنصات محمود أبو الخير</h2>
+        <p class="section-desc">مواقعنا الرسمية وتطبيقاتنا المنشورة والجاهزة للاستخدام المباشر حالياً.</p>
       </div>
+      <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">بوابة التطبيقات الرسمية <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
     </div>
 
-    <div class="sister-grid">
+    <div class="sister-grid" id="sites">
       
         <article class="sister-card">
           <span class="sister-kicker">البوابة الرسمية للتطبيقات والأنظمة</span>
@@ -266,63 +283,77 @@
         </article>
         <article class="sister-card alt">
           <span class="sister-kicker">خدمة نقل العفش والأثاث</span>
-          <h3>موقع نقل العفش — فاست سيف لنقل العفش</h3>
+          <h3>موقع نقل العفش (FastSafe Moving)</h3>
           <p>خدمات نقل العفش والأثاث باحترافية وأمان، فك وتركيب وتغليف ونقل داخل المدن وبين المناطق بأعلى معايير الحرص والدقة.</p>
           <div class="sister-url">https://abuelkher3344-del.github.io/fast-safe-moving-sa/</div>
           <a class="btn btn-sm" href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">زيارة موقع نقل العفش <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
         </article>
     </div>
-  </div>
-</section>
 
-<section class="section apps-section no-print" id="apps">
-  <div class="container">
-    <div class="section-header">
-      <div>
-        <span class="section-kicker">منظومة تطبيقات أبو الخير للتقنية</span>
-        <h2 class="section-title">تطبيقاتنا الجاهزة للتحميل والفتح المباشر</h2>
-        <p class="section-desc">استكشف تطبيقاتنا العربية المتقنة للأعمال والمسح الضوئي والفواتير والتعليم والتلاوة — تعمل بسرعة على الجوال والويب.</p>
-      </div>
-      <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">عرض جميع التطبيقات المتاحة <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
+    <div class="apps-subsection-title" id="apps">
+      <span>التطبيقات المنشورة والجاهزة (4 تطبيقات)</span>
     </div>
 
     <div class="apps-notice">
-      التزاماً بالدقة والشفافية: نعرض هنا فقط التطبيقات المنشورة والجاهزة للاستخدام المباشر حالياً، ولا نربط أي تطبيق ما زال قيد التجهيز أو المراجعة.
+      التزاماً بالدقة والشفافية: تُعرض هنا فقط التطبيقات المنشورة والجاهزة للفتح والتنزيل المباشر حالياً — دون أي روابط غير جاهزة.
     </div>
 
     <div class="apps-grid">
       
         <article class="app-promo-card">
           <div class="app-promo-head">
-            <h3>فاتورة برو</h3>
-            <span class="status-badge">متاح للفتح والتنزيل</span>
+            <div class="app-icon-badge accent-navy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+            <div class="app-promo-titles">
+              <h3>فاتورة برو</h3>
+              <span class="status-badge">متاح للفتح والتنزيل</span>
+            </div>
           </div>
-          <p>نظام فواتير إلكترونية ضريبية متوافق مع QR (ZATCA)، عروض أسعار، كاشير POS، وطباعة حرارية وA4 أوفلاين.</p>
+          <p>فواتير إلكترونية ضريبية مع QR (ZATCA)، عروض أسعار، كاشير POS، وطباعة حرارية وA4 أوفلاين.</p>
           <div class="app-promo-actions">
-            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/fatora-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق الآن</a>
-            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/fatora-pro.html" target="_blank" rel="noopener noreferrer">صفحة التفاصيل والتحميل</a>
+            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/fatora-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>
+            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/fatora-pro.html" target="_blank" rel="noopener noreferrer">التفاصيل والتحميل</a>
           </div>
         </article>
         <article class="app-promo-card">
           <div class="app-promo-head">
-            <h3>ماسح الملفات برو (ScanPro)</h3>
-            <span class="status-badge">متاح للفتح والتنزيل</span>
+            <div class="app-icon-badge accent-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></div>
+            <div class="app-promo-titles">
+              <h3>ماسح الملفات برو (ScanPro)</h3>
+              <span class="status-badge">متاح للفتح والتنزيل</span>
+            </div>
           </div>
-          <p>مسح العقود والهويات والفواتير إلى PDF بوضوح عالٍ، قص ذكي، علامة مائية، توقيع إلكتروني، وOCR عربي وإنجليزي.</p>
+          <p>مسح العقود والهويات والفواتير إلى PDF بدقة عالية، قص ذكي، توقيع إلكتروني، وOCR عربي وإنجليزي.</p>
           <div class="app-promo-actions">
-            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/scan-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق الآن</a>
-            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/scan-pro.html" target="_blank" rel="noopener noreferrer">صفحة التفاصيل والتحميل</a>
+            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/scan-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>
+            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/scan-pro.html" target="_blank" rel="noopener noreferrer">التفاصيل والتحميل</a>
           </div>
         </article>
         <article class="app-promo-card">
           <div class="app-promo-head">
-            <h3>مسار برو لصيانة السيارات</h3>
-            <span class="status-badge">متاح للفتح والتنزيل</span>
+            <div class="app-icon-badge accent-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></div>
+            <div class="app-promo-titles">
+              <h3>مسار برو لصيانة السيارات</h3>
+              <span class="status-badge">متاح للفتح والتنزيل</span>
+            </div>
           </div>
           <p>متابعة صيانة المركبة، تنبيهات تغيير الزيت والفحص الدوري، وسجل رقمي كامل للمصاريف والقطع.</p>
           <div class="app-promo-actions">
-            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/masar-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق الآن</a>
-            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/masar-pro.html" target="_blank" rel="noopener noreferrer">صفحة التفاصيل والتحميل</a>
+            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/masar-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>
+            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/masar-pro.html" target="_blank" rel="noopener noreferrer">التفاصيل والتحميل</a>
+          </div>
+        </article>
+        <article class="app-promo-card">
+          <div class="app-promo-head">
+            <div class="app-icon-badge accent-emerald"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div class="app-promo-titles">
+              <h3>مِشكاة القرآن برو</h3>
+              <span class="status-badge">متاح للفتح والتنزيل</span>
+            </div>
+          </div>
+          <p>المصحف التفاعلي بأكثر من 20 قارئاً، التحفيظ بالتسميع الصوتي، التفسير الميسّر، ومواقيت الصلاة.</p>
+          <div class="app-promo-actions">
+            <a class="btn btn-primary btn-sm" href="https://abuelkher3344-del.github.io/mishkat-pro/" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>
+            <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/apps/mishkat-pro.html" target="_blank" rel="noopener noreferrer">التفاصيل والتحميل</a>
           </div>
         </article>
     </div>
@@ -337,7 +368,7 @@
           <img src="../assets/icon.svg" alt="شعار صانع العقود والنماذج الرسمية الجاهزة" width="44" height="44">
           <div>
             <strong>صانع العقود والنماذج الرسمية الجاهزة</strong>
-            <span>31 عقداً ونموذجاً عربياً • 100% محلي وسريع</span>
+            <span>37 عقداً ونموذجاً عربياً • 100% محلي وسريع</span>
           </div>
         </div>
         <p class="footer-about">
@@ -356,7 +387,7 @@
         <h4>مواقعنا وروابط مهمة</h4>
         <ul class="footer-links">
           <li><a href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">موقع أبو الخير للتقنية</a></li>
-          <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (فاست سيف)</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (FastSafe Moving)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">التطبيقات الجاهزة للتحميل</a></li>
           <li><a href="../privacy.html">سياسة الخصوصية</a></li>
           <li><a href="../sitemap.xml">خريطة الموقع (Sitemap)</a></li>

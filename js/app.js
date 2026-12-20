@@ -216,7 +216,50 @@
     applyFilter();
   }
 
+  // Dark / Light Mode Toggle with LocalStorage Persistence
+  function initThemeToggle() {
+    const toggle = document.getElementById('themeToggle');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+    function getCurrentTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme, notify) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      if (metaTheme) {
+        metaTheme.setAttribute('content', next === 'dark' ? '#0b1220' : '#0f294a');
+      }
+      if (toggle) {
+        const isDark = next === 'dark';
+        toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        toggle.setAttribute('aria-label', isDark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي');
+        const label = toggle.querySelector('.theme-toggle-label');
+        if (label) label.textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+      }
+      if (notify) {
+        try {
+          localStorage.setItem('cbp_theme', next);
+        } catch (e) {
+          // ignore
+        }
+        showToast(next === 'dark' ? 'تم تفعيل الوضع الليلي (ورقة A4 تبقى بيضاء للطباعة)' : 'تم تفعيل الوضع النهاري');
+      }
+    }
+
+    applyTheme(getCurrentTheme(), false);
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next, true);
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
     initMobileMenu();
     initFaq();
     initCatalog();

@@ -2,7 +2,7 @@
    Static Page Generator — صانع العقود والنماذج الرسمية الجاهزة
    Reads js/contracts-data.js and generates:
    - index.html
-   - contracts/<slug>.html (all 31 standalone SEO pages + FAQPage Schema)
+   - contracts/<slug>.html (all standalone SEO pages + FAQPage Schema)
    - privacy.html
    - sitemap.xml, robots.txt, manifest.webmanifest, ads.txt, .nojekyll
    - README.md, .gitignore
@@ -55,7 +55,13 @@ const ICONS = {
   arrowLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
   shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
   globe: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-  zap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+  zap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  type: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  invoice: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+  scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
+  quran: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
 };
 
 function renderHeader(prefix = '', activePage = 'home') {
@@ -74,14 +80,18 @@ function renderHeader(prefix = '', activePage = 'home') {
     <nav aria-label="التنقل الرئيسي">
       <ul class="nav-links" id="navLinks">
         <li><a href="${prefix}index.html#catalog"${activePage === 'home' ? ' class="active"' : ''}>جميع العقود (${CONTRACTS.length})</a></li>
-        <li><a href="${prefix}index.html#apps">تطبيقاتنا</a></li>
-        <li><a href="${prefix}index.html#sites">مواقعنا</a></li>
+        <li><a href="${prefix}index.html#platforms">المنصات والتطبيقات</a></li>
         <li><a href="${prefix}index.html#faq">الأسئلة الشائعة</a></li>
         <li><a href="${prefix}privacy.html"${activePage === 'privacy' ? ' class="active"' : ''}>الخصوصية</a></li>
       </ul>
     </nav>
 
     <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="التبديل إلى الوضع الليلي" aria-pressed="false">
+        <span class="icon-moon">${ICONS.moon}</span>
+        <span class="icon-sun">${ICONS.sun}</span>
+        <span class="theme-toggle-label">الوضع الليلي</span>
+      </button>
       <a class="btn btn-primary btn-sm" href="${prefix}index.html#catalog">تصفّح النماذج</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">${ICONS.menu}</button>
     </div>
@@ -110,55 +120,21 @@ function renderAdSlot(slotName, note = 'مساحة مخصصة لإعلانات G
 </aside>`;
 }
 
-function renderPublishedAppsSection(compact = false) {
-  const apps = compact ? SITE_CONFIG.publishedApps.slice(0, 3) : SITE_CONFIG.publishedApps;
+function renderPlatformsAndAppsSection() {
+  const apps = SITE_CONFIG.publishedApps;
   return `
-<section class="section apps-section no-print" id="apps">
+<section class="section apps-section no-print" id="platforms">
   <div class="container">
     <div class="section-header">
       <div>
-        <span class="section-kicker">منظومة تطبيقات أبو الخير للتقنية</span>
-        <h2 class="section-title">تطبيقاتنا الجاهزة للتحميل والفتح المباشر</h2>
-        <p class="section-desc">استكشف تطبيقاتنا العربية المتقنة للأعمال والمسح الضوئي والفواتير والتعليم والتلاوة — تعمل بسرعة على الجوال والويب.</p>
+        <span class="section-kicker">منظومة أبو الخير للتقنية</span>
+        <h2 class="section-title">تطبيقات ومنصات محمود أبو الخير</h2>
+        <p class="section-desc">مواقعنا الرسمية وتطبيقاتنا المنشورة والجاهزة للاستخدام المباشر حالياً.</p>
       </div>
-      <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">عرض جميع التطبيقات المتاحة ${ICONS.arrowLeft}</a>
+      <a class="btn btn-secondary btn-sm" href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">بوابة التطبيقات الرسمية ${ICONS.arrowLeft}</a>
     </div>
 
-    <div class="apps-notice">
-      التزاماً بالدقة والشفافية: نعرض هنا فقط التطبيقات المنشورة والجاهزة للاستخدام المباشر حالياً، ولا نربط أي تطبيق ما زال قيد التجهيز أو المراجعة.
-    </div>
-
-    <div class="apps-grid">
-      ${apps.map((app) => `
-        <article class="app-promo-card">
-          <div class="app-promo-head">
-            <h3>${esc(app.name)}</h3>
-            <span class="status-badge">${esc(app.status)}</span>
-          </div>
-          <p>${esc(app.description)}</p>
-          <div class="app-promo-actions">
-            <a class="btn btn-primary btn-sm" href="${esc(app.openUrl)}" target="_blank" rel="noopener noreferrer">فتح التطبيق الآن</a>
-            <a class="btn btn-secondary btn-sm" href="${esc(app.detailsUrl)}" target="_blank" rel="noopener noreferrer">صفحة التفاصيل والتحميل</a>
-          </div>
-        </article>`).join('')}
-    </div>
-  </div>
-</section>`;
-}
-
-function renderSisterSitesSection() {
-  return `
-<section class="section sister-section no-print" id="sites">
-  <div class="container">
-    <div class="section-header">
-      <div>
-        <span class="section-kicker">مواقعنا الرسمية وخدماتنا</span>
-        <h2 class="section-title">تعرّف على مواقعنا الشقيقة</h2>
-        <p class="section-desc">بوابة التطبيقات الرسمية وخدمة نقل العفش والأثاث.</p>
-      </div>
-    </div>
-
-    <div class="sister-grid">
+    <div class="sister-grid" id="sites">
       ${SITE_CONFIG.sisterSites.map((s) => `
         <article class="sister-card${s.altStyle ? ' alt' : ''}">
           <span class="sister-kicker">${esc(s.kicker)}</span>
@@ -166,6 +142,32 @@ function renderSisterSitesSection() {
           <p>${esc(s.description)}</p>
           <div class="sister-url">${esc(s.url)}</div>
           <a class="btn btn-sm" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.cta)} ${ICONS.arrowLeft}</a>
+        </article>`).join('')}
+    </div>
+
+    <div class="apps-subsection-title" id="apps">
+      <span>التطبيقات المنشورة والجاهزة (${apps.length} تطبيقات)</span>
+    </div>
+
+    <div class="apps-notice">
+      التزاماً بالدقة والشفافية: تُعرض هنا فقط التطبيقات المنشورة والجاهزة للفتح والتنزيل المباشر حالياً — دون أي روابط غير جاهزة.
+    </div>
+
+    <div class="apps-grid">
+      ${apps.map((app) => `
+        <article class="app-promo-card">
+          <div class="app-promo-head">
+            <div class="app-icon-badge accent-${esc(app.accent || 'navy')}">${ICONS[app.icon] || ICONS.zap}</div>
+            <div class="app-promo-titles">
+              <h3>${esc(app.name)}</h3>
+              <span class="status-badge">${esc(app.status)}</span>
+            </div>
+          </div>
+          <p>${esc(app.description)}</p>
+          <div class="app-promo-actions">
+            <a class="btn btn-primary btn-sm" href="${esc(app.openUrl)}" target="_blank" rel="noopener noreferrer">فتح التطبيق</a>
+            <a class="btn btn-secondary btn-sm" href="${esc(app.detailsUrl)}" target="_blank" rel="noopener noreferrer">التفاصيل والتحميل</a>
+          </div>
         </article>`).join('')}
     </div>
   </div>
@@ -182,7 +184,7 @@ function renderFooter(prefix = '') {
           <img src="${prefix}assets/icon.svg" alt="شعار ${esc(SITE_CONFIG.name)}" width="44" height="44">
           <div>
             <strong>${esc(SITE_CONFIG.name)}</strong>
-            <span>31 عقداً ونموذجاً عربياً • 100% محلي وسريع</span>
+            <span>${CONTRACTS.length} عقداً ونموذجاً عربياً • 100% محلي وسريع</span>
           </div>
         </div>
         <p class="footer-about">
@@ -201,7 +203,7 @@ function renderFooter(prefix = '') {
         <h4>مواقعنا وروابط مهمة</h4>
         <ul class="footer-links">
           <li><a href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">موقع أبو الخير للتقنية</a></li>
-          <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (فاست سيف)</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (FastSafe Moving)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">التطبيقات الجاهزة للتحميل</a></li>
           <li><a href="${prefix}privacy.html">سياسة الخصوصية</a></li>
           <li><a href="${prefix}sitemap.xml">خريطة الموقع (Sitemap)</a></li>
@@ -272,10 +274,13 @@ function buildHead({ title, description, canonical, ogImage, prefix = '', jsonLd
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(ogImage)}">
 
-  <!-- الخطوط العربية المريحة للعين -->
+  <!-- الخطوط العربية الأصيلة (Cairo / Amiri / Noto Naskh Arabic / Aref Ruqaa) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- تطبيق الوضع الليلي/النهاري فوراً بدون وميض -->
+  <script>(function(){try{var t=localStorage.getItem('cbp_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 
   <link rel="stylesheet" href="${prefix}css/styles.css">
   ${extraCss}
@@ -296,7 +301,7 @@ function generateHomePage() {
         name: SITE_CONFIG.name,
         url: `${BASE}/`,
         inLanguage: 'ar',
-        description: 'منصة عربية مجانية لإنشاء وتعبئة وطباعة 31 عقداً ونموذجاً رسمياً جاهزاً بصياغات عامة والسعودية ومصر.'
+        description: `منصة عربية مجانية لإنشاء وتعبئة وطباعة ${CONTRACTS.length} عقداً ونموذجاً رسمياً جاهزاً بصياغات عامة والسعودية ومصر مع مبدّل الخطوط العربية والوضع الليلي والنهاري.`
       },
       {
         '@type': 'Organization',
@@ -357,6 +362,7 @@ function generateHomePage() {
               <h4>${esc(c.title)}</h4>
               <p>${esc(c.shortDesc)}</p>
               <div class="card-meta-tags">
+                ${c.countryBadge ? `<span class="card-country-badge">${esc(c.countryBadge)}</span>` : ''}
                 <span class="meta-tag">عامة • السعودية • مصر</span>
                 <span class="meta-tag">معاينة A4 وPDF</span>
               </div>
@@ -371,8 +377,8 @@ function generateHomePage() {
   }).join('');
 
   const html = `${buildHead({
-    title: `${SITE_CONFIG.name} — 31 عقداً ونموذجاً جاهزاً للطباعة A4 وPDF`,
-    description: 'أنشئ واطبع 31 عقداً ونموذجاً رسمياً جاهزاً (سيارات، عقارات، إيصالات ومخالصات، عمل، تجارة ومقاولات، خطابات شخصية) بصياغة عامة أو السعودية أو مصر مع حفظ تلقائي وطباعة PDF نظيفة.',
+    title: `${SITE_CONFIG.name} — ${CONTRACTS.length} عقداً ونموذجاً جاهزاً للطباعة A4 وPDF`,
+    description: `أنشئ واطبع ${CONTRACTS.length} عقداً ونموذجاً رسمياً جاهزاً (سند لأمر السعودي، إيصال أمانة مصري، عقود إيجار شقة وفيلا وعمارة ومحل، سيارات، عمل، وتجارة) مع مبدّل خطوط عربية ووضع ليلي/نهاري وطباعة PDF نظيفة.`,
     canonical: `${BASE}/`,
     ogImage,
     prefix: '',
@@ -400,13 +406,14 @@ ${renderHeader('', 'home')}
       </div>
 
       <div class="quick-tags" aria-label="عمليات بحث سريعة">
+        <button type="button" class="quick-tag" data-query="سند لأمر">سند لأمر (السعودية)</button>
+        <button type="button" class="quick-tag" data-query="إيصال أمانة مصري">إيصال أمانة (مصر)</button>
+        <button type="button" class="quick-tag" data-query="إيجار شقة">إيجار شقة</button>
+        <button type="button" class="quick-tag" data-query="إيجار فيلا">إيجار فيلا</button>
+        <button type="button" class="quick-tag" data-query="إيجار عمارة">إيجار عمارة</button>
+        <button type="button" class="quick-tag" data-query="إيجار محل">إيجار محل</button>
         <button type="button" class="quick-tag" data-query="بيع سيارة">بيع سيارة</button>
-        <button type="button" class="quick-tag" data-query="إيجار سكني">إيجار سكني</button>
-        <button type="button" class="quick-tag" data-query="إيصال أمانة">إيصال أمانة</button>
-        <button type="button" class="quick-tag" data-query="مخالصة">مخالصة مالية</button>
         <button type="button" class="quick-tag" data-query="عقد عمل">عقد عمل</button>
-        <button type="button" class="quick-tag" data-query="استقالة">استقالة</button>
-        <button type="button" class="quick-tag" data-query="تشطيب">مقاولة وتشطيب</button>
       </div>
 
       <div class="hero-stats">
@@ -504,11 +511,8 @@ ${renderHeader('', 'home')}
     </div>
   </section>
 
-  <!-- مواقعنا الرسمية -->
-  ${renderSisterSitesSection()}
-
-  <!-- التطبيقات الجاهزة للتحميل -->
-  ${renderPublishedAppsSection(false)}
+  <!-- تطبيقات ومنصات محمود أبو الخير -->
+  ${renderPlatformsAndAppsSection()}
 
   <!-- الأسئلة الشائعة -->
   <section class="section faq-section" id="faq">
@@ -538,7 +542,7 @@ ${renderFooter('')}
 }
 
 // ============================================================================
-// 2. Generate 31 Standalone SEO Contract Pages
+// 2. Generate Standalone SEO Contract Pages (${CONTRACTS.length})
 // ============================================================================
 function generateContractPages() {
   const ogImage = `${BASE}/assets/og-feature-1200x630.png`;
@@ -642,8 +646,17 @@ ${renderHeader('../', 'contract')}
         </div>
       </div>
 
+      <div class="preview-font-bar no-print" role="group" aria-label="اختيار خط الورقة والطباعة">
+        <span class="preview-font-label">${ICONS.type} خط الورقة والطباعة:</span>
+        <div class="font-segmented" id="docFontSwitcher">
+          <button type="button" class="font-btn active" data-doc-font="doc-font-naskh" aria-pressed="true">نسخ رسمي</button>
+          <button type="button" class="font-btn" data-doc-font="doc-font-ruqaa" aria-pressed="false">رقعة أنيق</button>
+          <button type="button" class="font-btn" data-doc-font="doc-font-modern" aria-pressed="false">حديث واضح</button>
+        </div>
+      </div>
+
       <div class="a4-scroll-wrap">
-        <article class="a4-paper font-md" id="a4Paper" aria-label="مستند العقد الجاهز للطباعة">
+        <article class="a4-paper font-md doc-font-naskh" id="a4Paper" aria-label="مستند العقد الجاهز للطباعة">
           <div class="a4-inner-frame">
             <h2 class="doc-title">${esc(c.title)}</h2>
             <p class="doc-preamble">${esc(c.shortDesc)}</p>
@@ -706,8 +719,7 @@ ${renderHeader('../', 'contract')}
   <button type="button" class="btn btn-whatsapp btn-sm" data-action="whatsapp">${ICONS.share} واتساب</button>
 </div>
 
-${renderSisterSitesSection()}
-${renderPublishedAppsSection(true)}
+${renderPlatformsAndAppsSection()}
 ${renderFooter('../')}
 
 <script src="../js/contracts-data.js"></script>
@@ -755,7 +767,7 @@ ${renderHeader('', 'privacy')}
     <p>جميع العقود والنماذج المتاحة هي نماذج استرشادية تهدف إلى مساعدة المستخدم في صياغة مسودات منظّمة، ولا تُعدّ استشارة قانونية متخصصة أو بديلاً عن التوثيق الرسمي لدى الجهات المختصة في بلدك.</p>
 
     <h2>6. التواصل</h2>
-    <p>لأي استفسار أو ملاحظة أو طلب تحسين، يمكنك التواصل معنا مباشرة عبر البريد الإلكتروني: <a href="mailto:${esc(SITE_CONFIG.email)}" style="color:#0f294a;font-weight:700;">${esc(SITE_CONFIG.email)}</a></p>
+    <p>لأي استفسار أو ملاحظة أو طلب تحسين، يمكنك التواصل معنا مباشرة عبر البريد الإلكتروني: <a href="mailto:${esc(SITE_CONFIG.email)}">${esc(SITE_CONFIG.email)}</a></p>
   </article>
 </main>
 ${renderFooter('')}
@@ -809,7 +821,7 @@ Sitemap: ${BASE}/sitemap.xml
   const manifest = {
     name: SITE_CONFIG.name,
     short_name: SITE_CONFIG.shortName,
-    description: '31 عقداً ونموذجاً عربياً جاهزاً بصياغات عامة والسعودية ومصر مع معاينة A4 وطباعة PDF نظيفة.',
+    description: `${CONTRACTS.length} عقداً ونموذجاً عربياً جاهزاً بصياغات عامة والسعودية ومصر مع مبدّل خطوط عربية، وضع ليلي ونهاري، ومعاينة A4 وطباعة PDF نظيفة.`,
     lang: 'ar',
     dir: 'rtl',
     start_url: './index.html',
@@ -840,6 +852,8 @@ ${CATEGORIES.map((cat) => {
 ## أبرز المزايا
 - بحث عربي فوري مع تصفية حسب القسم.
 - تبديل سريع للصياغة القانونية والعملة والهويات (**عامة / السعودية / مصر**).
+- مُبدّل خطوط عربية أصيلة داخل المحرر (**نسخ رسمي Amiri / Noto Naskh** — **رقعة أنيق Aref Ruqaa** — **حديث واضح Cairo**) متوافق مع الطباعة وPDF.
+- زر وضع ليلي / نهاري (**Dark / Light Mode**) مع حفظ تلقائي في \`LocalStorage\` وبقاء ورقة A4 بيضاء للطباعة.
 - حفظ تلقائي محلي في المتصفح (\`LocalStorage\`) مع استعادة المسودة.
 - معاينة **A4** فورية وطباعة/حفظ **PDF** نظيف (\`@media print\`).
 - نسخ النص الكامل ومشاركة سريعة عبر **واتساب**.
@@ -853,7 +867,7 @@ node scripts/build-pages.mjs
 
 ## روابطنا الرسمية
 - **موقع أبو الخير للتقنية:** https://abuelkher3344-del.github.io/
-- **موقع نقل العفش (فاست سيف):** https://abuelkher3344-del.github.io/fast-safe-moving-sa/
+- **موقع نقل العفش (FastSafe Moving):** https://abuelkher3344-del.github.io/fast-safe-moving-sa/
 
 ---
 **${SITE_CONFIG.signature}** — ${SITE_CONFIG.email}
