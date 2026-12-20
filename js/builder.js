@@ -72,7 +72,7 @@
     }
   }
 
-  // Load saved draft or optional ?demo=sa|eg|general preview param
+  // Load saved draft, calculators handoff, or optional ?demo=sa|eg|general preview param
   function loadInitialState() {
     const params = new URLSearchParams(window.location.search);
     const demoJur = params.get('demo');
@@ -84,6 +84,41 @@
       }
     } catch (e) {
       // ignore
+    }
+
+    // One-shot handoff from Employee & EOS Calculators -> Financial Clearance
+    if (slug === 'financial-clearance' && params.get('from') === 'calculators') {
+      try {
+        const handoffRaw = localStorage.getItem('cbp_calc_to_clearance');
+        if (handoffRaw) {
+          const handoff = JSON.parse(handoffRaw);
+          if (handoff && typeof handoff === 'object') {
+            if (handoff.jurisdiction && DATA.JURISDICTIONS[handoff.jurisdiction]) {
+              state.jurisdiction = handoff.jurisdiction;
+            }
+            if (handoff.values && typeof handoff.values === 'object') {
+              state.values = { ...handoff.values };
+            }
+            state.values.doc_date = state.values.doc_date || DATA.todayISO();
+            localStorage.setItem(storageKey, JSON.stringify({
+              jurisdiction: state.jurisdiction,
+              values: state.values,
+              extraClauses: state.extraClauses,
+              showBasmala: state.showBasmala,
+              showWitnesses: state.showWitnesses,
+              fontSize: state.fontSize,
+              docFont: state.docFont,
+              updatedAt: new Date().toISOString()
+            }));
+            localStorage.removeItem('cbp_calc_to_clearance');
+            updateSaveStatus('تم استيراد أرقام التصفية النهائية');
+            setTimeout(() => toast('تم استيراد أرقام التصفية النهائية من حاسبات الموظفين تلقائياً'), 180);
+            return;
+          }
+        }
+      } catch (e) {
+        // ignore handoff parsing errors
+      }
     }
 
     if (demoJur && DATA.JURISDICTIONS[demoJur] && contract.sampleData && contract.sampleData[demoJur]) {
@@ -223,10 +258,16 @@
             </div>`;
         }
 
+        const maxAttr = f.maxlength ? ` maxlength="${escapeHtml(f.maxlength)}"` : '';
+        const modeAttr = f.inputmode ? ` inputmode="${escapeHtml(f.inputmode)}"` : '';
+        const nidHint = f.nid14
+          ? `<small class="nid-hint" id="hint_${f.id}"></small>`
+          : '';
         return `
           <div class="${cls}">
             <label for="${inputId}">${escapeHtml(label)}</label>
-            <input id="${inputId}" type="${escapeHtml(f.type || 'text')}" data-field-id="${f.id}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}">
+            <input id="${inputId}" type="${escapeHtml(f.type || 'text')}" data-field-id="${f.id}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}"${maxAttr}${modeAttr}>
+            ${nidHint}
           </div>`;
       }).join('');
 
@@ -248,7 +289,7 @@
 
       <div class="form-quick-actions">
         <button type="button" class="btn btn-gold btn-sm" id="fillSampleBtn">تعبئة بيانات تجريبية</button>
-        <button type="button" class="btn btn-danger-outline btn-sm" id="resetFormBtn">مسح وإعادة ضبط</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="resetFormBtn">تفريغ الحقول / عقد جديد</button>
       </div>
 
       <form id="contractForm" autocomplete="off">
@@ -285,7 +326,64 @@
     bindFormEvents();
   }
 
+  function updateNidHint(fieldId) {
+    const hintEl = document.getElementById('hint_' + fieldId);
+    if (!hintEl) return;
+    const raw = String(state.values[fieldId] || '').trim();
+    const taf = window.CBP_TAFQEET;
+    const normalized = taf ? taf.normalizeDigits(raw) : raw;
+    const digitsOnly = normalized.replace(/\D/g, '');
+    if (!raw) {
+      hintEl.textContent = '';
+      hintEl.className = 'nid-hint';
+    } else if (digitsOnly.length === 14 && normalized.length === 14) {
+      hintEl.textContent = '✓ رقم قومي صحيح (14 رقماً)';
+      hintEl.className = 'nid-hint is-valid';
+    } else {
+      hintEl.textContent = `أدخلت ${digitsOnly.length} من 14 رقماً للرقم القومي`;
+      hintEl.className = 'nid-hint is-warn';
+    }
+  }
+
+  function applySmartFieldSideEffects(field) {
+    if (!field) return;
+    const taf = window.CBP_TAFQEET;
+
+    if (field.nid14) {
+      updateNidHint(field.id);
+    }
+
+    if (field.autoTafqeetTarget && taf) {
+      const targetId = field.autoTafqeetTarget;
+      const num = taf.parseAmount(state.values[field.id]);
+      const curCode = state.jurisdiction === 'sa' ? 'sa' : state.jurisdiction === 'general' ? 'eg' : 'eg';
+      const words = Number.isFinite(num) && num >= 0 ? taf.tafqeetCurrency(num, contract.customLayout === 'egypt-apartment-sale' ? 'eg' : curCode) : '';
+      state.values[targetId] = words;
+      const targetInput = document.getElementById('fld_' + targetId);
+      if (targetInput) targetInput.value = words;
+    }
+
+    if (field.autoCalcRemaining && taf) {
+      const total = taf.parseAmount(state.values.total_price_num);
+      const down = taf.parseAmount(state.values.down_payment);
+      const remEl = document.getElementById('fld_remaining_amount');
+      if (Number.isFinite(total)) {
+        const paid = Number.isFinite(down) ? Math.max(0, down) : 0;
+        const rem = Math.max(0, total - paid);
+        const formatted = rem === 0 ? '0 (مدفوع بالكامل عند التوقيع)' : taf.formatNumber(rem, 2);
+        state.values.remaining_amount = formatted;
+        if (remEl) remEl.value = formatted;
+      }
+    }
+  }
+
   function bindFormEvents() {
+    const fieldMap = {};
+    contract.fields.forEach((f) => {
+      fieldMap[f.id] = f;
+      if (f.nid14) updateNidHint(f.id);
+    });
+
     // Jurisdiction Switcher
     formMount.querySelectorAll('.jur-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -302,8 +400,10 @@
     // Dynamic Inputs
     formMount.querySelectorAll('[data-field-id]').forEach((el) => {
       const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+      const fid = el.getAttribute('data-field-id');
       el.addEventListener(eventName, () => {
-        state.values[el.getAttribute('data-field-id')] = el.value;
+        state.values[fid] = el.value;
+        applySmartFieldSideEffects(fieldMap[fid]);
         renderPaper();
         scheduleSave();
       });
@@ -547,6 +647,195 @@
     `;
   }
 
+  function renderEgyptApartmentSale(jur, extraHtml, witnessesHtml) {
+    const taf = window.CBP_TAFQEET;
+    const noteText = contract.jurisdictionNotes[state.jurisdiction] || contract.jurisdictionNotes.eg || '';
+
+    const totalNum = taf ? taf.parseAmount(state.values.total_price_num) : NaN;
+    const downNum = taf ? taf.parseAmount(state.values.down_payment) : NaN;
+    const totalFormatted = Number.isFinite(totalNum) ? `${escapeHtml(taf.formatNumber(totalNum, 2))} جنيه مصري` : null;
+    const downFormatted = Number.isFinite(downNum) ? `${escapeHtml(taf.formatNumber(downNum, 2))} جنيه مصري` : null;
+    const downWords = Number.isFinite(downNum) ? taf.tafqeetCurrency(downNum, 'eg') : '';
+    const remRaw = state.values.remaining_amount && String(state.values.remaining_amount).trim() !== ''
+      ? escapeHtml(String(state.values.remaining_amount).trim())
+      : (Number.isFinite(totalNum) && Number.isFinite(downNum) ? escapeHtml(taf.formatNumber(Math.max(0, totalNum - downNum), 2)) : '');
+    const remNumVal = taf ? taf.parseAmount(remRaw) : NaN;
+    const remWords = Number.isFinite(remNumVal) && remNumVal > 0 ? taf.tafqeetCurrency(remNumVal, 'eg') : '';
+
+    const utilitiesDefault = 'يلتزم الطرف الأول (البائع) بسداد كافة مستحقات وفواتير الكهرباء والمياه والغاز الطبيعي ومصاريف الصيانة واتحاد الشاغلين والضريبة العقارية المستحقة على الشقة حتى تاريخ التسليم الفعلي، وتنتقل جميعها على عاتق الطرف الثاني (المشتري) اعتباراً من تاريخ الاستلام، مع التزام البائع بالتنازل عن عدادات المرافق لصالح المشتري أو تقديم ما يفيد السداد.';
+    const utilitiesHtml = state.values.utilities_clause && String(state.values.utilities_clause).trim() !== ''
+      ? `<span class="doc-val">${escapeHtml(String(state.values.utilities_clause).trim()).replace(/\n/g, '<br>')}</span>`
+      : utilitiesDefault;
+
+    const courtHtml = state.values.competent_court && String(state.values.competent_court).trim() !== ''
+      ? htmlValue('competent_court')
+      : '<span class="doc-val">المحاكم المصرية المختصة بدائرة موقع العقار</span>';
+
+    const docDateDisplay = state.values.doc_date && String(state.values.doc_date).trim() !== ''
+      ? htmlValue('doc_date')
+      : `<span class="doc-val">${escapeHtml(DATA.todayISO())}</span>`;
+
+    return `
+      <div class="a4-inner-frame egypt-sale-frame multipage">
+        ${state.showBasmala ? '<div class="doc-basmala">بسم الله الرحمن الرحيم</div>' : ''}
+
+        <header class="doc-header">
+          <h2 class="doc-title">عقد بيع وتمليك شقة سكنية</h2>
+          <div class="doc-subtitle">وفق أحكام القانون المدني والعرف العقاري بجمهورية مصر العربية — نموذج استرشادي</div>
+          <div class="doc-meta-row">
+            <span>تحريراً في: ${docDateDisplay}</span>
+            <span>المحافظة / المدينة: ${htmlValue('doc_city')}</span>
+            <span>الرقم المرجعي: ${htmlValue('doc_ref')}</span>
+          </div>
+        </header>
+
+        <p class="doc-preamble">
+          إنه في يوم ${docDateDisplay}، بمدينة ${htmlValue('doc_city')}، وبكامل الأهلية المعتبرة قانوناً للتعاقد والتصرف، تحرّر هذا العقد بين كلٍّ من الطرف الأول (البائع) والطرف الثاني (المشتري) الموضحة بياناتهما أدناه، وذلك بعد أن أقرّ الطرفان بخلو إرادتهما من أي عيب من عيوب الرضا، واتفقا على بيع وتمليك الشقة السكنية الموصوفة بهذا العقد وفقاً للتمهيد والبنود التالية:
+        </p>
+
+        <table class="doc-parties-table">
+          <thead>
+            <tr>
+              <th>الطرف الأول (البائع)</th>
+              <th>الطرف الثاني (المشتري)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div><strong>الاسم الرباعي:</strong> ${htmlValue('p1_name')}</div>
+                <div><strong>الرقم القومي (14 رقم):</strong> ${htmlValue('p1_id')}</div>
+                <div><strong>رقم الهاتف:</strong> ${htmlValue('p1_phone')}</div>
+                <div><strong>محل الإقامة:</strong> ${htmlValue('p1_address')}</div>
+              </td>
+              <td>
+                <div><strong>الاسم الرباعي:</strong> ${htmlValue('p2_name')}</div>
+                <div><strong>الرقم القومي (14 رقم):</strong> ${htmlValue('p2_id')}</div>
+                <div><strong>رقم الهاتف:</strong> ${htmlValue('p2_phone')}</div>
+                <div><strong>محل الإقامة:</strong> ${htmlValue('p2_address')}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <section class="doc-articles">
+          <div class="doc-article">
+            <div class="doc-article-title">تمهيد:</div>
+            <span>يُعدّ هذا التمهيد وبيانات الطرفين جزءاً لا يتجزأ من هذا العقد ومتمماً ومكملاً لجميع بنوده.</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند الأول — وصف الشقة المبيعة والحدود الأربعة:</div>
+            <span>باع وأسقط وتنازل الطرف الأول (البائع) بكافة الضمانات الفعلية والقانونية إلى الطرف الثاني (المشتري) القابل لذلك، كامل الشقة السكنية الموضحة أوصافها وحدودها على النحو التالي:</span>
+            <table class="doc-specs-table">
+              <tbody>
+                <tr>
+                  <th>المحافظة</th><td>${htmlValue('apt_governorate')}</td>
+                  <th>المدينة / الحي</th><td>${htmlValue('apt_district')}</td>
+                </tr>
+                <tr>
+                  <th>الشارع</th><td>${htmlValue('apt_street')}</td>
+                  <th>رقم العقار</th><td>${htmlValue('apt_building_no')}</td>
+                </tr>
+                <tr>
+                  <th>الدور</th><td>${htmlValue('apt_floor')}</td>
+                  <th>رقم الشقة</th><td>${htmlValue('apt_number')}</td>
+                </tr>
+                <tr>
+                  <th>المساحة بالمتر المربع</th><td>${htmlValue('apt_area')}</td>
+                  <th>حالة التشطيب</th><td>${htmlValue('apt_finishing')}</td>
+                </tr>
+                <tr>
+                  <th>عدد الغرف والمشتملات</th><td colspan="3">${htmlValue('apt_rooms')}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="doc-bounds-grid">
+              <div><strong>الحد البحري:</strong> ${htmlValue('bound_north')}</div>
+              <div><strong>الحد القبلي:</strong> ${htmlValue('bound_south')}</div>
+              <div><strong>الحد الشرقي:</strong> ${htmlValue('bound_east')}</div>
+              <div><strong>الحد الغربي:</strong> ${htmlValue('bound_west')}</div>
+            </div>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند الثاني — حصة الأرض والأجزاء المشتركة وسند الملكية:</div>
+            <span>يشمل هذا البيع حصة الشقة في الأرض المقام عليها العقار على المشاع بواقع (${htmlValue('land_share')})، وكذا نسبة المرافق والسطح والمناور والمدخل والسلم والمصعد والأجزاء المشتركة للعقار بواقع (${htmlValue('common_parts')}). ويُقرّ البائع بأن ملكية الشقة المبيعة قد آلت إليه بموجب: ${htmlValue('ownership_chain')}.</span>
+          </div>
+
+          <div class="doc-article doc-payment-box">
+            <div class="doc-article-title">البند الثالث — الثمن الإجمالي وطريقة السداد وجدول الأقساط:</div>
+            <span>تمّ هذا البيع نظير ثمن إجمالي وجزافي قدره: <strong>${totalFormatted ? `<span class="doc-val">${totalFormatted}</span>` : htmlValue('total_price_num')}</strong> (${htmlValue('total_price_words')}).</span>
+            <div class="doc-payment-rows">
+              <div><strong>المبلغ المدفوع عند التوقيع (المقدم):</strong> ${downFormatted ? `<span class="doc-val">${downFormatted}</span>` : htmlValue('down_payment')}${downWords ? ` <span class="doc-inline-tafqeet">(${escapeHtml(downWords)})</span>` : ''} — ويُعدّ توقيع البائع على هذا العقد إيصالاً باستلامه.</div>
+              <div><strong>المبلغ المتبقي من الثمن:</strong> ${remRaw ? `<span class="doc-val">${remRaw}${Number.isFinite(remNumVal) && remNumVal > 0 ? ' جنيه مصري' : ''}</span>` : htmlValue('remaining_amount')}${remWords ? ` <span class="doc-inline-tafqeet">(${escapeHtml(remWords)})</span>` : ''}.</div>
+              <div><strong>جدول الأقساط ومواعيد الاستحقاق:</strong> ${htmlValue('installments_schedule')}</div>
+            </div>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند الرابع — التسليم والحيازة والمعاينة التامة:</div>
+            <span>يُقرّ الطرف الثاني (المشتري) بأنه عاين الشقة المبيعة المعاينة التامة النافية للجهالة شرعاً وقانوناً وقَبِلَ بحالتها الراهنة. ويلتزم الطرف الأول بتسليم الشقة والمفاتيح خالية من الشواغل والأمتعة والأشخاص في موعد: (${htmlValue('handover_date')}).</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند الخامس — الضمان وعدم التعرض وخلو الشقة من الرهون والمنازعات:</div>
+            <span>يضمن الطرف الأول (البائع) عدم التعرض المادي والقانوني للمشتري، ويُقرّ بخلو الشقة المبيعة وحصتها في الأرض من كافة الحقوق العينية الأصلية والتبعية، ومن أي رهن رسمي أو حيازي أو حق امتياز أو حجز إداري أو قضائي أو ديون أو منازعات قضائية أو قرارات إزالة أو مخالفات بناء، وأنه لم يسبق له التصرف فيها أو بيعها أو التنازل عنها للغير. وفي حالة ظهور أي تعرض أو استحقاق يلتزم البائع برد كامل المبالغ المدفوعة مع التعويض القانوني المناسب.</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند السادس — سداد المرافق (كهرباء، مياه، غاز، صيانة):</div>
+            <span>${utilitiesHtml}</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند السابع — نقل الملكية والتوقيع أمام الجهات الرسمية:</div>
+            <span>يلتزم البائع بتسليم صور سندات الملكية ورخصة البناء، والحضور أمام الشهر العقاري أو المحكمة المختصة للتوقيع على العقد النهائي أو إصدار توكيل رسمي خاص بالبيع للنفس وللغير والتعامل مع المرافق والجهات الرسمية، متى طلب المشتري ذلك وبعد سداد كامل الثمن المتفق عليه، وتكون مصروفات التسجيل والشهر العقاري على عاتق المشتري ما لم يُتفق على خلافه.</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند الثامن — الشرط الجزائي:</div>
+            <span>في حالة إخلال أو عدول أي من الطرفين عن تنفيذ أي التزام من التزاماته الجوهرية بهذا العقد دون سبب قانوني مشروع وبعد إخطاره رسمياً، يلتزم بدفع شرط جزائي اتفاقي وقدره (${htmlValue('penalty_amount')}) للطرف الآخر تعويضاً نهائياً غير خاضع لإنقاص، فضلاً عن حق الطرف الملتزم في طلب الفسخ أو التنفيذ العيني.</span>
+          </div>
+
+          <div class="doc-article">
+            <div class="doc-article-title">البند التاسع — الاختصاص القضائي ونسخ العقد:</div>
+            <span>يخضع هذا العقد لأحكام القانون المدني المصري والقوانين المكملة له، وتختص (${courtHtml}) وحدها دون غيرها بالفصل في أي نزاع قد ينشأ عن تفسير أو تنفيذ أي بند من بنوده. وقد حُرّر هذا العقد من نسختين أصليتين بيد كل طرف نسخة للعمل بموجبها عند اللزوم.</span>
+          </div>
+        </section>
+
+        ${extraHtml}
+
+        <div class="doc-signatures">
+          <div class="sig-box">
+            <h4>الطرف الأول (البائع)</h4>
+            <div class="sig-line">الاسم الرباعي: ${htmlValue('p1_name')}</div>
+            <div class="sig-line">الرقم القومي: ${htmlValue('p1_id')}</div>
+            <div class="sig-line">التاريخ: ${docDateDisplay}</div>
+            <div class="sig-space"></div>
+            <div class="sig-caption">توقيع البائع / البصمة</div>
+          </div>
+          <div class="sig-box">
+            <h4>الطرف الثاني (المشتري)</h4>
+            <div class="sig-line">الاسم الرباعي: ${htmlValue('p2_name')}</div>
+            <div class="sig-line">الرقم القومي: ${htmlValue('p2_id')}</div>
+            <div class="sig-line">التاريخ: ${docDateDisplay}</div>
+            <div class="sig-space"></div>
+            <div class="sig-caption">توقيع المشتري / البصمة</div>
+          </div>
+        </div>
+
+        ${witnessesHtml}
+
+        ${noteText ? `<div class="doc-jurisdiction-note"><strong>تنويه قانوني مهم:</strong> ${escapeHtml(noteText)}</div>` : ''}
+
+        <div class="doc-footer-note">
+          تم إنشاء هذه الوثيقة الاسترشادية عبر منصة «${escapeHtml(DATA.SITE_CONFIG.name)}» — نموذج استرشادي مضبوط وفق القانون والعرف العقاري في مصر، ويُنصح بمراجعة محامٍ مختص قبل التوقيع والتسجيل بالشهر العقاري.
+        </div>
+      </div>
+    `;
+  }
+
   function renderPaper() {
     const jur = DATA.JURISDICTIONS[state.jurisdiction];
     paperEl.className = `a4-paper ${state.fontSize} ${state.docFont}`;
@@ -558,7 +847,7 @@
          </div>`
       : '';
 
-    const witnessIdLabel = contract.customLayout === 'egypt-amana'
+    const witnessIdLabel = (contract.customLayout === 'egypt-amana' || contract.customLayout === 'egypt-apartment-sale')
       ? 'الرقم القومي'
       : contract.customLayout === 'saudi-sanad'
         ? 'رقم الهوية / الإقامة'
@@ -591,6 +880,12 @@
 
     if (contract.customLayout === 'egypt-amana') {
       paperEl.innerHTML = renderEgyptAmana(jur, extraHtml, witnessesHtml);
+      syncFontSwitcherUI();
+      return;
+    }
+
+    if (contract.customLayout === 'egypt-apartment-sale') {
+      paperEl.innerHTML = renderEgyptApartmentSale(jur, extraHtml, witnessesHtml);
       syncFontSwitcherUI();
       return;
     }
@@ -729,6 +1024,47 @@
       }
       lines.push('', 'تنويه قانوني: نموذج استرشادي للمراجعة القانونية المختصة، ويُرجى عدم ترك أي خانة فارغة عند التوقيع.');
       lines.push(`— أُعدّ عبر: ${DATA.SITE_CONFIG.name}`, `${DATA.SITE_CONFIG.baseUrl}/contracts/${slug}.html`);
+      return lines.join('\n');
+    }
+
+    if (contract.customLayout === 'egypt-apartment-sale') {
+      const todayTxt = state.values.doc_date && String(state.values.doc_date).trim() !== '' ? plainValue('doc_date') : DATA.todayISO();
+      lines.push('عقد بيع وتمليك شقة سكنية (وفق القانون والعرف العقاري في مصر)');
+      lines.push(`تحريراً في: ${todayTxt} | المحافظة/المدينة: ${plainValue('doc_city')} | المرجع: ${plainValue('doc_ref')}`);
+      lines.push('────────────────────────────────');
+      lines.push(`[الطرف الأول — البائع]`);
+      lines.push(`الاسم الرباعي: ${plainValue('p1_name')} | الرقم القومي: ${plainValue('p1_id')} | الهاتف: ${plainValue('p1_phone')}`);
+      lines.push(`محل الإقامة: ${plainValue('p1_address')}`, '');
+      lines.push(`[الطرف الثاني — المشتري]`);
+      lines.push(`الاسم الرباعي: ${plainValue('p2_name')} | الرقم القومي: ${plainValue('p2_id')} | الهاتف: ${plainValue('p2_phone')}`);
+      lines.push(`محل الإقامة: ${plainValue('p2_address')}`, '');
+      lines.push(`البند الأول — وصف الشقة والحدود الأربعة:`);
+      lines.push(`المحافظة: ${plainValue('apt_governorate')} | المدينة/الحي: ${plainValue('apt_district')} | الشارع: ${plainValue('apt_street')}`);
+      lines.push(`رقم العقار: ${plainValue('apt_building_no')} | الدور: ${plainValue('apt_floor')} | رقم الشقة: ${plainValue('apt_number')}`);
+      lines.push(`المساحة: ${plainValue('apt_area')} | الغرف والمشتملات: ${plainValue('apt_rooms')} | التشطيب: ${plainValue('apt_finishing')}`);
+      lines.push(`الحد البحري: ${plainValue('bound_north')} | القبلي: ${plainValue('bound_south')} | الشرقي: ${plainValue('bound_east')} | الغربي: ${plainValue('bound_west')}`, '');
+      lines.push(`البند الثاني — حصة الأرض والمرافق وسند الملكية:`);
+      lines.push(`حصة الأرض (على المشاع): ${plainValue('land_share')}`);
+      lines.push(`نسبة المرافق والسطح والمناور: ${plainValue('common_parts')}`);
+      lines.push(`سند الملكية: ${plainValue('ownership_chain')}`, '');
+      lines.push(`البند الثالث — الثمن والسداد وجدول الأقساط:`);
+      lines.push(`إجمالي السعر: ${plainValue('total_price_num')} ج.م (${plainValue('total_price_words')})`);
+      lines.push(`المقدم المدفوع عند التوقيع: ${plainValue('down_payment')} ج.م | المتبقي: ${plainValue('remaining_amount')}`);
+      lines.push(`جدول الأقساط: ${plainValue('installments_schedule')}`, '');
+      lines.push(`البند الرابع — التسليم والحيازة: ${plainValue('handover_date')}`);
+      lines.push(`البند الخامس — الضمان: يضمن البائع عدم التعرض وخلو الشقة من الرهون والحجوزات والمنازعات.`);
+      lines.push(`البند السادس — المرافق والصيانة: ${plainValue('utilities_clause')}`);
+      lines.push(`البند السابع — الشرط الجزائي: ${plainValue('penalty_amount')}`);
+      lines.push(`البند الثامن — الاختصاص القضائي: ${state.values.competent_court || 'المحاكم المصرية المختصة بدائرة موقع العقار'}`, '');
+      if (state.extraClauses && state.extraClauses.trim() !== '') {
+        lines.push('شروط وبنود إضافية متفق عليها:', state.extraClauses.trim(), '');
+      }
+      lines.push(`توقيع البائع: ................... | توقيع المشتري: ................... | التاريخ: ${todayTxt}`);
+      if (state.showWitnesses) {
+        lines.push('الشاهد الأول: ................... | الرقم القومي: ................... | التوقيع: ...................');
+        lines.push('الشاهد الثاني: ................... | الرقم القومي: ................... | التوقيع: ...................');
+      }
+      lines.push('', `— أُعدّ عبر: ${DATA.SITE_CONFIG.name}`, `${DATA.SITE_CONFIG.baseUrl}/contracts/${slug}.html`);
       return lines.join('\n');
     }
 

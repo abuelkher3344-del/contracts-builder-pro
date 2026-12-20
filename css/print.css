@@ -39,16 +39,21 @@
   .apps-section,
   .sister-section,
   .site-footer,
-  .toast-container {
+  .toast-container,
+  .calc-shell {
     display: none !important;
     visibility: hidden !important;
   }
 
-  .container {
+  main,
+  .container,
+  .calc-print-section {
+    display: block !important;
     max-width: none !important;
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
   .builder-workspace {
@@ -77,7 +82,8 @@
   }
 
   .a4-paper,
-  #a4Paper {
+  #a4Paper,
+  #calcA4Paper {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -88,6 +94,7 @@
     box-shadow: none !important;
     color: #000000 !important;
     background: #ffffff !important;
+    overflow: visible !important;
   }
 
   /* Enforce selected Arabic font strictly in Print / PDF */
@@ -110,6 +117,16 @@
     outline-offset: -5pt !important;
     padding: 9mm 10mm !important;
     min-height: 266mm !important;
+  }
+
+  /* Cross-browser clean multi-page flow for Firefox & Chrome */
+  .a4-inner-frame.multipage {
+    min-height: auto !important;
+    outline: none !important;
+    border: 1.5pt solid #0f294a !important;
+    padding: 7mm 8mm !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   .doc-title,
@@ -135,6 +152,9 @@
 
   .doc-article,
   .doc-parties-table,
+  .doc-specs-table,
+  .doc-bounds-grid,
+  .doc-payment-box,
   .doc-extra-box,
   .doc-jurisdiction-note,
   .doc-signatures,
@@ -143,9 +163,44 @@
   .sanad-promise-box,
   .amana-body,
   .amana-sig-grid,
-  .thumbprint-box {
+  .thumbprint-box,
+  .calc-report-table tr,
+  .calc-report-totals {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .calc-breakdown-table th,
+  .doc-specs-table th {
+    background: #f1f5f9 !important;
+    color: #0f294a !important;
+  }
+
+  .calc-breakdown-table .grand-total-row td {
+    background: #eef3f9 !important;
+    color: #0f294a !important;
+  }
+
+  .calc-breakdown-table .subtotal-row td {
+    background: #f8fafc !important;
+  }
+
+  .calc-breakdown-table .is-plus {
+    color: #0f766e !important;
+  }
+
+  .calc-breakdown-table .is-minus {
+    color: #b42318 !important;
+  }
+
+  /* Prevent Firefox flexbox/grid clipping during print */
+  .builder-workspace,
+  .preview-panel,
+  .a4-scroll-wrap,
+  .calc-print-section {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
   }
 
   .sanad-amount-box,

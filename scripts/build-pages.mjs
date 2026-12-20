@@ -2,6 +2,7 @@
    Static Page Generator — صانع العقود والنماذج الرسمية الجاهزة
    Reads js/contracts-data.js and generates:
    - index.html
+   - calculators.html (Employee & EOS Calculators + Printable A4 Report)
    - contracts/<slug>.html (all standalone SEO pages + FAQPage Schema)
    - privacy.html
    - sitemap.xml, robots.txt, manifest.webmanifest, ads.txt, .nojekyll
@@ -61,7 +62,8 @@ const ICONS = {
   type: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
   invoice: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
   scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
-  quran: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+  quran: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  calculator: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg>'
 };
 
 function renderHeader(prefix = '', activePage = 'home') {
@@ -80,6 +82,7 @@ function renderHeader(prefix = '', activePage = 'home') {
     <nav aria-label="التنقل الرئيسي">
       <ul class="nav-links" id="navLinks">
         <li><a href="${prefix}index.html#catalog"${activePage === 'home' ? ' class="active"' : ''}>جميع العقود (${CONTRACTS.length})</a></li>
+        <li><a href="${prefix}calculators.html"${activePage === 'calculators' ? ' class="active nav-highlight"' : ' class="nav-highlight"'}>حاسبات الموظفين</a></li>
         <li><a href="${prefix}index.html#platforms">المنصات والتطبيقات</a></li>
         <li><a href="${prefix}index.html#faq">الأسئلة الشائعة</a></li>
         <li><a href="${prefix}privacy.html"${activePage === 'privacy' ? ' class="active"' : ''}>الخصوصية</a></li>
@@ -202,6 +205,8 @@ function renderFooter(prefix = '') {
       <div class="footer-col">
         <h4>مواقعنا وروابط مهمة</h4>
         <ul class="footer-links">
+          <li><a href="${prefix}calculators.html">حاسبات الموظفين ومكافأة نهاية الخدمة</a></li>
+          <li><a href="${prefix}contracts/egypt-apartment-sale.html">عقد بيع وتمليك شقة سكنية (مصر)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">موقع أبو الخير للتقنية</a></li>
           <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (FastSafe Moving)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">التطبيقات الجاهزة للتحميل</a></li>
@@ -405,7 +410,13 @@ ${renderHeader('', 'home')}
         </div>
       </div>
 
+      <div class="hero-cta-row">
+        <a class="btn btn-gold btn-lg" href="calculators.html">${ICONS.calculator} حاسبات الموظفين ومكافأة نهاية الخدمة</a>
+        <a class="btn btn-hero-outline btn-lg" href="#catalog">تصفّح جميع العقود (${CONTRACTS.length})</a>
+      </div>
+
       <div class="quick-tags" aria-label="عمليات بحث سريعة">
+        <button type="button" class="quick-tag" data-query="بيع وتمليك شقة">بيع وتمليك شقة (مصر)</button>
         <button type="button" class="quick-tag" data-query="سند لأمر">سند لأمر (السعودية)</button>
         <button type="button" class="quick-tag" data-query="إيصال أمانة مصري">إيصال أمانة (مصر)</button>
         <button type="button" class="quick-tag" data-query="إيجار شقة">إيجار شقة</button>
@@ -422,8 +433,8 @@ ${renderHeader('', 'home')}
           <div class="stat-label">صفحة مستقلة لكل عقد</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">${CATEGORIES.length} أقسام</div>
-          <div class="stat-label">تغطي أغلب المعاملات اليومية</div>
+          <div class="stat-value">4 حاسبات</div>
+          <div class="stat-label">نهاية خدمة وإجازات وإضافي</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">3 صياغات</div>
@@ -441,6 +452,48 @@ ${renderHeader('', 'home')}
     ${renderDisclaimer()}
     ${renderAdSlot('home-top', 'مساحة إعلانية نظيفة أعلى دليل العقود — لا تظهر أبداً في الطباعة')}
   </div>
+
+  <!-- قسم مستقل جديد: حاسبات الموظفين ومكافأة نهاية الخدمة -->
+  <section class="section calc-promo-section" id="calculators-section">
+    <div class="container">
+      <div class="calc-promo-banner">
+        <div class="calc-promo-head">
+          <div>
+            <span class="section-kicker">قسم جديد مستقل • السعودية ومصر</span>
+            <h2 class="section-title">حاسبات الموظفين ومكافأة نهاية الخدمة</h2>
+            <p class="section-desc">احسب مستحقاتك بدقة مع تفقيط عربي تلقائي، وطباعة تقرير رسمي PDF، وربط مباشر لإنشاء مخالصة نهائية بضغطة واحدة.</p>
+          </div>
+          <a class="btn btn-primary" href="calculators.html">${ICONS.calculator} فتح قسم الحاسبات الآن ${ICONS.arrowLeft}</a>
+        </div>
+        <div class="calc-promo-grid">
+          <a class="calc-promo-card" href="calculators.html#eos">
+            <div class="calc-promo-icon">${ICONS.briefcase}</div>
+            <h3>مكافأة نهاية الخدمة</h3>
+            <p>تبديل فوري بين النظام السعودي والمصري مع نوع العقد وسبب الانتهاء والمدة الدقيقة وتفقيط المبلغ.</p>
+            <span class="calc-promo-link">احسب المكافأة ${ICONS.arrowLeft}</span>
+          </a>
+          <a class="calc-promo-card" href="calculators.html#leave">
+            <div class="calc-promo-icon">${ICONS.globe}</div>
+            <h3>بدل الإجازات السنوية</h3>
+            <p>حساب قيمة رصيد الإجازات غير المستخدمة بناءً على أجر اليوم وعدد الأيام المتبقية.</p>
+            <span class="calc-promo-link">احسب بدل الإجازة ${ICONS.arrowLeft}</span>
+          </a>
+          <a class="calc-promo-card" href="calculators.html#overtime">
+            <div class="calc-promo-icon">${ICONS.zap}</div>
+            <h3>ساعات العمل الإضافي والخصومات</h3>
+            <p>حساب الإضافي العادي والليلي والعطلات وخصومات الغياب والتأخير تلقائياً.</p>
+            <span class="calc-promo-link">احسب الإضافي ${ICONS.arrowLeft}</span>
+          </a>
+          <a class="calc-promo-card" href="calculators.html#settlement">
+            <div class="calc-promo-icon">${ICONS.print}</div>
+            <h3>التصفية النهائية والمخالصة</h3>
+            <p>مكافأة + إجازات + رواتب متأخرة − خصومات = الصافي مع زر إنشاء مخالصة نهائية فوراً.</p>
+            <span class="calc-promo-link">احسب الصافي النهائي ${ICONS.arrowLeft}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- دليل العقود والأقسام الـ 6 -->
   <section class="section" id="catalog">
@@ -723,6 +776,7 @@ ${renderPlatformsAndAppsSection()}
 ${renderFooter('../')}
 
 <script src="../js/contracts-data.js"></script>
+<script src="../js/tafqeet.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/builder.js"></script>
 </body>
@@ -730,6 +784,133 @@ ${renderFooter('../')}
 
     writeUtf8(`contracts/${c.slug}.html`, html);
   });
+}
+
+// ============================================================================
+// 2B. Generate calculators.html (Employee & EOS Calculators)
+// ============================================================================
+function generateCalculatorsPage() {
+  const canonical = `${BASE}/calculators.html`;
+  const ogImage = `${BASE}/assets/og-feature-1200x630.png`;
+  const calcFaqs = [
+    {
+      q: 'هل تدعم حاسبة مكافأة نهاية الخدمة نظام العمل السعودي والمصري معاً؟',
+      a: 'نعم، يمكنك التبديل الفوري بين نظام العمل السعودي (بالريال السعودي ر.س) ونظام العمل المصري (بالجنيه المصري ج.م) مع تحديث العملة والقواعد الاسترشادية والمسميات النظامية تلقائياً.'
+    },
+    {
+      q: 'كيف تُحسب مكافأة نهاية الخدمة عند الاستقالة في السعودية؟',
+      a: 'وفق المادة (85) من نظام العمل السعودي: لأقل من سنتين (0%)، من سنتين إلى أقل من 5 سنوات (ثلث المكافأة 33.33%)، من 5 إلى أقل من 10 سنوات (ثلثا المكافأة 66.67%)، وعند 10 سنوات فأكثر (100% كاملة).'
+    },
+    {
+      q: 'هل يمكن تحويل أرقام التصفية النهائية مباشرة إلى نموذج مخالصة نهائية؟',
+      a: 'نعم، بعد إتمام الحساب اضغط على زر «إنشاء مخالصة نهائية بهذه الأرقام» لينتقل المتصفح تلقائياً إلى نموذج المخالصة المالية وقد تمّت تعبئة المبلغ الصافي والتفقيط والتفاصيل جاهزة للطباعة والتوقيع.'
+    },
+    {
+      q: 'هل تقرير المستحقات جاهز للطباعة النظيفة على Firefox وChrome؟',
+      a: 'نعم، صُمم ملف التنسيق الخاص بالطباعة (@media print) لإخفاء كافة القوائم والأزرار والإعلانات وإخراج تقرير A4 رسمي أبيض ونظيف بدون تداخل صفحات أو زوائد الواجهة على متصفحات Firefox وChrome.'
+    }
+  ];
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${BASE}/` },
+          { '@type': 'ListItem', position: 2, name: 'حاسبات الموظفين ومكافأة نهاية الخدمة', item: canonical }
+        ]
+      },
+      {
+        '@type': 'WebApplication',
+        name: 'حاسبات الموظفين ومكافأة نهاية الخدمة (السعودية ومصر)',
+        url: canonical,
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'All',
+        inLanguage: 'ar',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: 'حاسبات متكاملة لمكافأة نهاية الخدمة (السعودية ومصر)، بدل الإجازات السنوية، ساعات العمل الإضافي والخصومات، وصافي التصفية النهائية مع تفقيط تلقائي بالعربي وتصدير مخالصة نهائية وطباعة PDF.'
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: calcFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ]
+  };
+
+  const html = `${buildHead({
+    title: `حاسبات الموظفين ومكافأة نهاية الخدمة (السعودية ومصر) | ${SITE_CONFIG.shortName}`,
+    description: 'احسب مكافأة نهاية الخدمة وفق نظام العمل السعودي والمصري، بدل الإجازات السنوية، ساعات العمل الإضافي والخصومات، وصافي التصفية النهائية مع تفقيط عربي تلقائي، طباعة PDF رسمية، وإنشاء مخالصة نهائية مباشرة.',
+    canonical,
+    ogImage,
+    prefix: '',
+    extraCss: '<link rel="stylesheet" href="css/print.css">',
+    jsonLd
+  })}
+<body class="has-builder page-calculators">
+${renderHeader('', 'calculators')}
+
+<section class="page-hero-compact no-print">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="index.html">الرئيسية</a>
+      <span>/</span>
+      <span>حاسبات الموظفين ومكافأة نهاية الخدمة</span>
+    </nav>
+    <div class="page-title-row">
+      <div>
+        <h1>حاسبات الموظفين ومكافأة نهاية الخدمة</h1>
+        <p>حساب فوري ودقيق وفق نظام العمل السعودي والمصري: نهاية الخدمة، بدل الإجازات، الإضافي والخصومات، وصافي التصفية النهائية مع تفقيط عربي تلقائي وتقرير A4 جاهز للطباعة.</p>
+      </div>
+      <div class="save-status-pill" role="status" aria-live="polite">
+        <span class="save-dot"></span>
+        <span>حفظ تلقائي محلي مفعّل</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="mainContent" class="container">
+  ${renderDisclaimer()}
+  ${renderAdSlot('calc-top', 'مساحة إعلانية خارج منطقة طباعة تقرير المستحقات PDF')}
+
+  <div id="calculatorsMount">
+    <noscript><p>تتطلب حاسبات الموظفين تفعيل JavaScript في المتصفح.</p></noscript>
+  </div>
+
+  ${renderAdSlot('calc-bottom', 'مساحة إعلانية أسفل التقرير — معزولة تماماً عن الطباعة')}
+
+  <section class="section faq-section no-print" style="padding-bottom:10px;">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">إرشادات استرشادية</span>
+        <h2 class="section-title">الأسئلة الشائعة حول حاسبات الموظفين ومكافأة نهاية الخدمة</h2>
+      </div>
+    </div>
+    ${renderFaqList(calcFaqs)}
+  </section>
+</main>
+
+<div class="mobile-sticky-bar no-print" role="region" aria-label="إجراءات سريعة لتقرير المستحقات">
+  <button type="button" class="btn btn-primary btn-sm" data-calc-action="print">${ICONS.print} PDF / طباعة</button>
+  <button type="button" class="btn btn-gold btn-sm" data-calc-action="clearance">مخالصة نهائية</button>
+  <button type="button" class="btn btn-whatsapp btn-sm" data-calc-action="whatsapp">${ICONS.share} واتساب</button>
+</div>
+
+${renderPlatformsAndAppsSection()}
+${renderFooter('')}
+
+<script src="js/tafqeet.js"></script>
+<script src="js/app.js"></script>
+<script src="js/calculators.js"></script>
+</body>
+</html>`;
+
+  writeUtf8('calculators.html', html);
 }
 
 // ============================================================================
@@ -784,6 +965,7 @@ function generateMetaFiles() {
   // sitemap.xml
   const urls = [
     { loc: `${BASE}/`, priority: '1.0', changefreq: 'weekly' },
+    { loc: `${BASE}/calculators.html`, priority: '0.92', changefreq: 'weekly' },
     { loc: `${BASE}/privacy.html`, priority: '0.4', changefreq: 'monthly' },
     ...CONTRACTS.map((c) => ({
       loc: `${BASE}/contracts/${c.slug}.html`,
@@ -850,6 +1032,8 @@ ${CATEGORIES.map((cat) => {
 }).join('\n\n')}
 
 ## أبرز المزايا
+- **قسم مستقل لحاسبات الموظفين ومكافأة نهاية الخدمة** (\`calculators.html\`): يدعم نظام العمل السعودي والمصري، بدل الإجازات السنوية، ساعات العمل الإضافي والخصومات، والتصفية النهائية مع تفقيط تلقائي بالعربي وتصدير مباشر إلى نموذج المخالصة النهائية.
+- **عقد بيع وتمليك شقة سكنية (مصر)** (\`contracts/egypt-apartment-sale.html\`): مضبوط وفق القانون والعرف العقاري المصري شاملاً الرقم القومي (14 رقم)، الحدود الأربعة، حصة الأرض، التفقيط التلقائي للثمن، جدول الأقساط، المرافق، والشرط الجزائي.
 - بحث عربي فوري مع تصفية حسب القسم.
 - تبديل سريع للصياغة القانونية والعملة والهويات (**عامة / السعودية / مصر**).
 - مُبدّل خطوط عربية أصيلة داخل المحرر (**نسخ رسمي Amiri / Noto Naskh** — **رقعة أنيق Aref Ruqaa** — **حديث واضح Cairo**) متوافق مع الطباعة وPDF.
@@ -911,7 +1095,8 @@ Thumbs.db
 
 generateHomePage();
 generateContractPages();
+generateCalculatorsPage();
 generatePrivacyPage();
 generateMetaFiles();
 
-console.log(`SUCCESS: Generated index.html, privacy.html, ${CONTRACTS.length} contract pages, sitemap.xml, robots.txt, ads.txt, manifest.webmanifest, README.md, .gitignore`);
+console.log(`SUCCESS: Generated index.html, calculators.html, privacy.html, ${CONTRACTS.length} contract pages, sitemap.xml, robots.txt, ads.txt, manifest.webmanifest, README.md, .gitignore`);

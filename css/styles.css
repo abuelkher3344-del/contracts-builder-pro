@@ -2294,3 +2294,510 @@ button, input, select, textarea {
     padding: 20px;
   }
 }
+
+/* ============================================================================
+   v2.1.0 Additions: Nav Highlight, Hero CTA, Calculators Promo & Full Suite,
+   National ID Hint, and Egypt Apartment Sale Formal A4 Multi-Page Layout
+   ============================================================================ */
+
+.nav-links a.nav-highlight {
+  color: var(--gold);
+  font-weight: 800;
+}
+.nav-links a.nav-highlight:hover,
+.nav-links a.nav-highlight.active {
+  background: var(--gold-soft);
+  color: var(--heading);
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px auto 18px;
+}
+
+.btn-hero-outline {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.btn-hero-outline:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #f4df9e;
+  color: #ffffff;
+}
+
+/* Homepage Calculators Promo Banner */
+.calc-promo-section {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.calc-promo-banner {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--navy-soft) 100%);
+  border: 1.5px solid var(--gold-border);
+  border-right: 5px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-promo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.calc-promo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.calc-promo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.calc-promo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-promo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calc-promo-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--heading);
+}
+
+.calc-promo-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.calc-promo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* National ID 14-digit inline validation hint */
+.nid-hint {
+  display: block;
+  min-height: 1em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.nid-hint.is-valid {
+  color: var(--teal);
+}
+.nid-hint.is-warn {
+  color: var(--amber-text);
+}
+
+/* Employee & EOS Calculators Workspace */
+.calc-shell {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calc-country-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.calc-country-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.calc-quick-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calc-meta-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin: 0;
+}
+
+.calc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 12px;
+}
+
+.calc-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  box-shadow: var(--shadow-xs);
+}
+
+.calc-tab-btn {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s;
+  text-align: center;
+}
+.calc-tab-btn:hover {
+  background: var(--navy-soft);
+  color: var(--accent);
+}
+.calc-tab-btn.active {
+  background: var(--primary-bg);
+  color: #ffffff;
+  box-shadow: var(--shadow-xs);
+}
+
+.calc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+}
+
+.calc-card-head {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.calc-card-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--heading);
+}
+.calc-card-head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.calc-fields-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.full-span-2 {
+  grid-column: span 2;
+}
+
+.calc-helper-row,
+.calc-sync-bar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calc-sync-bar {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.calc-results-area {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.calc-kpi-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.calc-kpi-card.is-primary {
+  background: var(--navy-soft);
+  border-color: var(--accent);
+}
+.calc-kpi-card.is-gold {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+}
+.calc-kpi-card.is-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--heading);
+  line-height: 1.25;
+}
+.kpi-value.kpi-sm {
+  font-size: 1.08rem;
+}
+.kpi-value small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+}
+
+.calc-tafqeet-box {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  border-right: 4px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  color: var(--heading);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+.tafqeet-title {
+  font-weight: 700;
+  color: var(--amber-text);
+  font-size: 0.84rem;
+}
+
+.calc-note-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.calc-alert-error {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-weight: 700;
+}
+
+.calc-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-xs);
+  justify-content: center;
+}
+
+.calc-print-section {
+  margin-top: 22px;
+}
+
+/* Egypt Apartment Sale & Report Formal Tables inside A4 Sheet */
+.a4-inner-frame.multipage {
+  min-height: auto;
+}
+
+.doc-specs-table,
+.calc-breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 12px;
+  font-family: var(--font-ui);
+  font-size: 0.79em;
+  break-inside: avoid;
+}
+
+.doc-specs-table th,
+.doc-specs-table td,
+.calc-breakdown-table th,
+.calc-breakdown-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 9px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.doc-specs-table th,
+.calc-breakdown-table th {
+  background: #f1f5f9;
+  color: #0f294a;
+  font-weight: 800;
+}
+
+.doc-bounds-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-right: 3px solid #0f294a;
+  border-radius: 6px;
+  font-size: 0.86em;
+  break-inside: avoid;
+}
+
+.doc-payment-box {
+  background: #fcfdff;
+  border: 1px solid #cbd5e1;
+  border-right: 3.5px solid #b48a3e;
+  border-radius: 6px;
+  padding: 10px 12px;
+  break-inside: avoid;
+}
+
+.doc-payment-rows {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.94em;
+}
+
+.doc-inline-tafqeet {
+  font-size: 0.88em;
+  color: #5c4314;
+  font-weight: 600;
+}
+
+.calc-breakdown-table .num-col {
+  text-align: left;
+  direction: ltr;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.calc-breakdown-table .is-plus {
+  color: #0f766e;
+}
+.calc-breakdown-table .is-minus {
+  color: #b42318;
+}
+.calc-breakdown-table .subtotal-row td {
+  background: #f8fafc;
+  font-weight: 800;
+}
+.calc-breakdown-table .grand-total-row td {
+  background: #eef3f9;
+  color: #0f294a;
+  font-size: 1.06em;
+  border-top: 2px solid #0f294a;
+  border-bottom: 2px solid #0f294a;
+}
+
+/* Responsive additions */
+@media (max-width: 1080px) {
+  .calc-promo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .calc-meta-grid,
+  .calc-fields-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .full-span-2 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 780px) {
+  .calc-promo-grid,
+  .calc-meta-grid,
+  .calc-fields-3,
+  .calc-tabs,
+  .doc-bounds-grid {
+    grid-template-columns: 1fr;
+  }
+  .full-span-2 {
+    grid-column: span 1;
+  }
+  .calc-card {
+    padding: 16px;
+  }
+  .calc-action-bar .btn {
+    width: 100%;
+  }
+  .hero-cta-row .btn {
+    width: 100%;
+  }
+}
