@@ -1,0 +1,133 @@
+/* ============================================================================
+   Clean A4 Print & PDF Stylesheet — صانع العقود والنماذج الرسمية الجاهزة
+   Prints ONLY the formal A4 document (#a4Paper), hiding all UI and AdSense slots
+   ============================================================================ */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide every UI element outside the A4 document */
+  .no-print,
+  .skip-link,
+  .site-header,
+  .page-hero-compact,
+  .disclaimer-bar,
+  .ad-slot,
+  .mobile-builder-tabs,
+  .form-panel,
+  .preview-toolbar,
+  .mobile-sticky-bar,
+  .seo-summary-box,
+  .related-section,
+  .faq-section,
+  .apps-section,
+  .sister-section,
+  .site-footer,
+  .toast-container {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .builder-workspace {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .builder-workspace[data-mobile-view="form"] .preview-panel {
+    display: block !important;
+  }
+
+  .preview-panel {
+    position: static !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .a4-scroll-wrap {
+    background: #ffffff !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .a4-paper,
+  #a4Paper {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+
+  .a4-inner-frame {
+    border: 1.5pt solid #0f294a !important;
+    outline: 0.75pt solid #b48a3e !important;
+    outline-offset: -5pt !important;
+    padding: 9mm 10mm !important;
+    min-height: 266mm !important;
+  }
+
+  .doc-title,
+  .doc-article-title,
+  .doc-basmala,
+  .sig-box h4 {
+    color: #0f294a !important;
+  }
+
+  .doc-val {
+    color: #000000 !important;
+    border-bottom: 0.75pt dotted #475569 !important;
+  }
+
+  .doc-val.empty {
+    color: #475569 !important;
+  }
+
+  .doc-parties-table th {
+    background: #f1f5f9 !important;
+    color: #0f294a !important;
+  }
+
+  .doc-article,
+  .doc-parties-table,
+  .doc-extra-box,
+  .doc-jurisdiction-note,
+  .doc-signatures,
+  .doc-witnesses {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .doc-footer-note {
+    color: #475569 !important;
+  }
+}

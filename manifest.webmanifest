@@ -1,0 +1,24 @@
+{
+  "name": "صانع العقود والنماذج الرسمية الجاهزة",
+  "short_name": "صانع العقود برو",
+  "description": "31 عقداً ونموذجاً عربياً جاهزاً بصياغات عامة والسعودية ومصر مع معاينة A4 وطباعة PDF نظيفة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#0f294a",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "assets/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

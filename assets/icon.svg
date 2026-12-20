@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="صانع العقود والنماذج الرسمية الجاهزة">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1F3A"/>
+      <stop offset="55%" stop-color="#123057"/>
+      <stop offset="100%" stop-color="#1B4679"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6C97A"/>
+      <stop offset="50%" stop-color="#C59B43"/>
+      <stop offset="100%" stop-color="#9A7225"/>
+    </linearGradient>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#040D1A" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded official navy background -->
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#bgGrad)"/>
+
+  <!-- Subtle inner border frame -->
+  <rect x="22" y="22" width="468" height="468" rx="90" fill="none" stroke="url(#goldGrad)" stroke-opacity="0.28" stroke-width="3"/>
+
+  <!-- Back stacked paper -->
+  <rect x="148" y="80" width="244" height="316" rx="22" fill="#DCE5F2" opacity="0.32" transform="rotate(-5 270 238)"/>
+
+  <!-- Main A4 legal contract document -->
+  <g filter="url(#softShadow)">
+    <path d="M132 96 h194 l58 58 v236 a20 20 0 0 1 -20 20 h-232 a20 20 0 0 1 -20 -20 v-274 a20 20 0 0 1 20 -20 z" fill="url(#paperGrad)"/>
+    <!-- Folded corner -->
+    <path d="M326 96 v42 a16 16 0 0 0 16 16 h42 z" fill="#CBD5E1"/>
+    <!-- Subtle navy header accent bar -->
+    <rect x="148" y="132" width="144" height="16" rx="8" fill="#0F294A"/>
+    <!-- Document line accents -->
+    <rect x="148" y="176" width="198" height="11" rx="5.5" fill="#94A3B8" opacity="0.65"/>
+    <rect x="148" y="206" width="174" height="11" rx="5.5" fill="#94A3B8" opacity="0.52"/>
+    <rect x="148" y="236" width="198" height="11" rx="5.5" fill="#94A3B8" opacity="0.52"/>
+    <rect x="148" y="266" width="148" height="11" rx="5.5" fill="#94A3B8" opacity="0.46"/>
+    <!-- Signature baseline -->
+    <path d="M148 332 q22 -24 44 0 t40 -6" fill="none" stroke="#0F294A" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="148" y1="348" x2="254" y2="348" stroke="#64748B" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- Official gold seal badge -->
+  <g transform="translate(342, 344)">
+    <!-- Ribbon tails -->
+    <path d="M-24 38 l-18 68 l24 -12 l22 14 l8 -64 z" fill="#9A7225"/>
+    <path d="M24 38 l18 68 l-24 -12 l-22 14 l-8 -64 z" fill="#B58932"/>
+    <!-- Outer seal circle -->
+    <circle cx="0" cy="0" r="64" fill="url(#goldGrad)" stroke="#FFFFFF" stroke-width="6"/>
+    <circle cx="0" cy="0" r="50" fill="#0F294A"/>
+    <!-- Checkmark / approval mark inside seal -->
+    <path d="M-22 2 l15 15 l30 -32" fill="none" stroke="#F0D58B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Elegant gold pen accent floating top-left -->
+  <g transform="translate(114, 376) rotate(-42)">
+    <rect x="-12" y="-12" width="24" height="24" rx="4" fill="#C59B43" opacity="0"/>
+  </g>
+</svg>

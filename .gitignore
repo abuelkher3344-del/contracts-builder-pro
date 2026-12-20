@@ -1,0 +1,30 @@
+# Secrets & credentials
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+signing-info.txt
+secrets.*
+credentials.*
+*secret*
+*password*
+
+# Private reference folders
+05_مهم_جداً_لا_غنى_عنه/
+الكلمات السرية ومفاتيح التحديثات المستقبلية/
+
+# Build & archive bundles
+*.zip
+*.tar.gz
+*.aab
+*.apk
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
