@@ -9,14 +9,12 @@
 *.jks
 *.keystore
 signing-info.txt
-secrets/
 secrets.*
 credentials.*
 *secret*
 *password*
 
 # Private reference folders
-05_مهم_جدا_لا_غنى_عنه/
 05_مهم_جداً_لا_غنى_عنه/
 الكلمات السرية ومفاتيح التحديثات المستقبلية/
 
@@ -30,5 +28,3 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/

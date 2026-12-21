@@ -95,6 +95,7 @@ function renderHeader(prefix = '', activePage = 'home') {
         <span class="icon-sun">${ICONS.sun}</span>
         <span class="theme-toggle-label">الوضع الليلي</span>
       </button>
+      <a class="btn btn-install-app btn-sm" href="https://abuelkher3344-del.github.io/contracts-builder-app/?install=1" title="تثبيت التطبيق المستقل (خزنة أوفلاين + سجل الأطراف + مفكرة الأقساط)" aria-label="تثبيت تطبيق صانع العقود والنماذج برو المستقل">📲 تثبيت التطبيق</a>
       <a class="btn btn-primary btn-sm" href="${prefix}index.html#catalog">تصفّح النماذج</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">${ICONS.menu}</button>
     </div>
@@ -205,6 +206,7 @@ function renderFooter(prefix = '') {
       <div class="footer-col">
         <h4>مواقعنا وروابط مهمة</h4>
         <ul class="footer-links">
+          <li><a href="https://abuelkher3344-del.github.io/contracts-builder-app/?install=1">تثبيت التطبيق المستقل (Contracts Builder Pro App)</a></li>
           <li><a href="${prefix}calculators.html">حاسبات الموظفين ومكافأة نهاية الخدمة</a></li>
           <li><a href="${prefix}contracts/egypt-apartment-sale.html">عقد بيع وتمليك شقة سكنية (مصر)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/" target="_blank" rel="noopener noreferrer">موقع أبو الخير للتقنية</a></li>
@@ -411,9 +413,13 @@ ${renderHeader('', 'home')}
       </div>
 
       <div class="hero-cta-row">
-        <a class="btn btn-gold btn-lg" href="calculators.html">${ICONS.calculator} حاسبات الموظفين ومكافأة نهاية الخدمة</a>
+        <a class="btn btn-gold btn-lg" href="https://abuelkher3344-del.github.io/contracts-builder-app/?install=1">📲 تثبيت التطبيق المستقل</a>
+        <a class="btn btn-hero-outline btn-lg" href="calculators.html">${ICONS.calculator} حاسبات الموظفين ونهاية الخدمة</a>
         <a class="btn btn-hero-outline btn-lg" href="#catalog">تصفّح جميع العقود (${CONTRACTS.length})</a>
       </div>
+      <p class="hero-app-note">
+        يفتح زر «تثبيت التطبيق» نسختنا المستقلة (<strong>Contracts Builder Pro App</strong>) المزودة بمزايا حصرية: <strong>خزنة المسودات أوفلاين</strong>، <strong>سجل الأطراف المتكرر</strong>، <strong>شيك-ليست المراجعة قبل الطباعة</strong>، و<strong>مفكرة مواعيد الأقساط وانتهاء العقود</strong>.
+      </p>
 
       <div class="quick-tags" aria-label="عمليات بحث سريعة">
         <button type="button" class="quick-tag" data-query="بيع وتمليك شقة">بيع وتمليك شقة (مصر)</button>
@@ -1001,12 +1007,14 @@ Sitemap: ${BASE}/sitemap.xml
 
   // manifest.webmanifest
   const manifest = {
+    id: '/contracts-builder-pro/',
     name: SITE_CONFIG.name,
     short_name: SITE_CONFIG.shortName,
     description: `${CONTRACTS.length} عقداً ونموذجاً عربياً جاهزاً بصياغات عامة والسعودية ومصر مع مبدّل خطوط عربية، وضع ليلي ونهاري، ومعاينة A4 وطباعة PDF نظيفة.`,
     lang: 'ar',
     dir: 'rtl',
-    start_url: './index.html',
+    start_url: '/contracts-builder-pro/',
+    scope: '/contracts-builder-pro/',
     display: 'standalone',
     background_color: '#f4f6fa',
     theme_color: '#0f294a',
@@ -1016,6 +1024,77 @@ Sitemap: ${BASE}/sitemap.xml
     ]
   };
   writeUtf8('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+
+  // sw.js (official site caching shell — standalone app installs via /contracts-builder-app/)
+  const swJs = `const CACHE_NAME = 'cbp-site-v2';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './calculators.html',
+  './privacy.html',
+  './css/styles.css',
+  './css/print.css',
+  './js/tafqeet.js',
+  './js/contracts-data.js',
+  './js/app.js',
+  './js/builder.js',
+  './js/calculators.js',
+  './assets/icon.svg',
+  './manifest.webmanifest'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((m) => m || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const fetched = fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || fetched;
+    })
+  );
+});
+`;
+  writeUtf8('sw.js', swJs);
 
   // README.md
   const readme = `# صانع العقود والنماذج الرسمية الجاهزة (Contracts Builder Pro)

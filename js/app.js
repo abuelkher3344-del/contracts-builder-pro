@@ -263,5 +263,8 @@
     initMobileMenu();
     initFaq();
     initCatalog();
+    if ('serviceWorker' in navigator && location.pathname.includes('/contracts-builder-pro')) {
+      navigator.serviceWorker.register('/contracts-builder-pro/sw.js').catch(() => {});
+    }
   });
 })();

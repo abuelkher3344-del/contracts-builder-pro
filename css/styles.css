@@ -2801,3 +2801,28 @@ button, input, select, textarea {
     width: 100%;
   }
 }
+
+/* Standalone App Install Button & Hero Note */
+.btn-install-app {
+  background: linear-gradient(135deg, #c59b43, #9a7225);
+  color: #ffffff !important;
+  border: 1px solid #f0d58b;
+  white-space: nowrap;
+}
+.btn-install-app:hover {
+  filter: brightness(1.06);
+}
+.hero-app-note {
+  max-width: 780px;
+  margin: 12px auto 0;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: rgba(241, 245, 249, 0.92);
+  background: rgba(15, 41, 74, 0.45);
+  border: 1px solid rgba(240, 213, 139, 0.35);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.hero-app-note strong {
+  color: #f6e0a0;
+}
