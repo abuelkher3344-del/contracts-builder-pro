@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cbp-site-v2';
+const CACHE_NAME = 'cbp-site-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './js/app.js',
   './js/builder.js',
   './js/calculators.js',
+  './js/ads-config.js',
   './assets/icon.svg',
   './manifest.webmanifest'
 ];

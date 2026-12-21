@@ -114,13 +114,21 @@ function renderDisclaimer() {
 }
 
 function renderAdSlot(slotName, note = 'مساحة مخصصة لإعلانات Google AdSense — خارج منطقة الطباعة') {
+  const slotMap = {
+    'home-top': 'header',
+    'contract-top': 'header',
+    'calc-top': 'header',
+    'home-mid': 'inContent',
+    'contract-mid': 'inContent',
+    'home-bottom': 'beforeFooter',
+    'contract-bottom': 'beforeFooter',
+    'calc-bottom': 'beforeFooter'
+  };
+  const slotKey = slotMap[slotName] || 'header';
   return `
-<aside class="ad-slot no-print" aria-label="مساحة إعلانية" data-ad-position="${esc(slotName)}">
-  <span class="ad-slot-label">إعلان | ADVERTISEMENT</span>
-  <div class="ad-slot-box">
-    <!-- جاهز لإضافة كود وحدة Google AdSense عند التفعيل (${esc(SITE_CONFIG.adsensePubId)}) -->
-    <span>${esc(note)}</span>
-  </div>
+<aside class="akt-ad-slot no-print" aria-label="مساحة إعلانية" data-ad-site="contracts" data-ad-slot="${esc(slotKey)}" data-ad-position="${esc(slotName)}" data-ads-active="false">
+  <span class="akt-ad-slot-label">إعلان | ADVERTISEMENT</span>
+  <div class="akt-ad-slot-inner" aria-label="${esc(note)}"></div>
 </aside>`;
 }
 
@@ -213,6 +221,10 @@ function renderFooter(prefix = '') {
           <li><a href="https://abuelkher3344-del.github.io/fast-safe-moving-sa/" target="_blank" rel="noopener noreferrer">موقع نقل العفش (FastSafe Moving)</a></li>
           <li><a href="https://abuelkher3344-del.github.io/#apps" target="_blank" rel="noopener noreferrer">التطبيقات الجاهزة للتحميل</a></li>
           <li><a href="${prefix}privacy.html">سياسة الخصوصية</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/privacy-policy.html" target="_blank" rel="noopener noreferrer">سياسة المنظومة وAdSense</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/terms.html" target="_blank" rel="noopener noreferrer">الشروط والأحكام</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/about.html" target="_blank" rel="noopener noreferrer">من نحن</a></li>
+          <li><a href="https://abuelkher3344-del.github.io/contact.html" target="_blank" rel="noopener noreferrer">اتصل بنا</a></li>
           <li><a href="${prefix}sitemap.xml">خريطة الموقع (Sitemap)</a></li>
         </ul>
       </div>
@@ -594,6 +606,7 @@ ${renderHeader('', 'home')}
 ${renderFooter('')}
 <script src="js/contracts-data.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/ads-config.js" defer></script>
 </body>
 </html>`;
 
@@ -785,6 +798,7 @@ ${renderFooter('../')}
 <script src="../js/tafqeet.js"></script>
 <script src="../js/app.js"></script>
 <script src="../js/builder.js"></script>
+<script src="../js/ads-config.js" defer></script>
 </body>
 </html>`;
 
@@ -913,6 +927,7 @@ ${renderFooter('')}
 <script src="js/tafqeet.js"></script>
 <script src="js/app.js"></script>
 <script src="js/calculators.js"></script>
+<script src="js/ads-config.js" defer></script>
 </body>
 </html>`;
 
@@ -944,8 +959,9 @@ ${renderHeader('', 'privacy')}
     <h2>2. التخزين المحلي (LocalStorage)</h2>
     <p>لتسهيل عملك ومنع ضياع ما تكتبه عند تحديث الصفحة، يحفظ الموقع مسودة العقد تلقائياً داخل ذاكرة متصفحك المحلية (<code>localStorage</code>). يمكنك مسحها في أي لحظة عبر زر «مسح وإعادة ضبط» داخل صفحة العقد أو عبر حذف بيانات المتصفح.</p>
 
-    <h2>3. ملفات تعريف الارتباط والإعلانات (Google AdSense)</h2>
-    <p>قد يحتوي الموقع على مساحات مخصصة لخدمة إعلانات Google AdSense لدعم استمرارية تطويره مجاناً. عند تفعيل الإعلانات، قد تستخدم شركة Google ومورّدوها ملفات تعريف الارتباط (Cookies) لعرض إعلانات ملائمة لزيارتك، ولا تتصل هذه الإعلانات أبداً بمحتوى العقود الذي تكتبه محلياً، كما تُخفى تماماً أثناء الطباعة وحفظ PDF.</p>
+    <h2>3. ملفات تعريف الارتباط وإعلانات Google AdSense وطرق التحكم بها</h2>
+    <p>قد تحتوي نسخ الويب العامة على مساحات مخصصة لخدمة إعلانات <strong>Google AdSense</strong> عند تفعيلها لدعم استمرارية تطوير المنصة مجاناً. قد تستخدم Google ومورّدوها ملفات تعريف الارتباط (Cookies) لعرض إعلانات ملائمة لزيارتك، ولا تتصل هذه الإعلانات أبداً بمحتوى العقود الذي تكتبه محلياً، كما تُخفى تماماً أثناء الطباعة وحفظ PDF وفي وضع التطبيق المستقل. يمكنك إدارة أو إيقاف الإعلانات المخصصة عبر <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">إعدادات إعلانات Google</a> أو إعدادات متصفحك.</p>
+    <p>روابط قانونية مكملة: <a href="https://abuelkher3344-del.github.io/privacy-policy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية الموحدة</a> • <a href="https://abuelkher3344-del.github.io/terms.html" target="_blank" rel="noopener noreferrer">الشروط والأحكام</a> • <a href="https://abuelkher3344-del.github.io/about.html" target="_blank" rel="noopener noreferrer">من نحن</a> • <a href="https://abuelkher3344-del.github.io/contact.html" target="_blank" rel="noopener noreferrer">اتصل بنا</a>.</p>
 
     <h2>4. الروابط الخارجية</h2>
     <p>يضم الموقع روابط لمواقعنا الرسمية الشقيقة وتطبيقاتنا المنشورة والجاهزة للاستخدام فقط. تخضع تلك المواقع لسياسات الخصوصية الخاصة بها.</p>
@@ -959,6 +975,7 @@ ${renderHeader('', 'privacy')}
 </main>
 ${renderFooter('')}
 <script src="js/app.js" defer></script>
+<script src="js/ads-config.js" defer></script>
 </body>
 </html>`;
   writeUtf8('privacy.html', html);
@@ -1000,7 +1017,7 @@ Sitemap: ${BASE}/sitemap.xml
   writeUtf8('robots.txt', robots);
 
   // ads.txt
-  writeUtf8('ads.txt', `google.com, ${SITE_CONFIG.adsensePubId}, DIRECT, f08c47fec0942fa0\n`);
+  writeUtf8('ads.txt', `# ملف التحقق من البائعين المعتمدين لإعلانات الويب (ads.txt) — منظومة أبو الخير للتقنية\n# بعد اعتماد حساب Google AdSense، أزل علامة (#) من السطر التالي واستبدل pub-XXXXXXXXXXXXXXXX بمعرّف الناشر الفعلي:\n# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0\n`);
 
   // .nojekyll
   writeUtf8('.nojekyll', '');
@@ -1026,7 +1043,7 @@ Sitemap: ${BASE}/sitemap.xml
   writeUtf8('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
 
   // sw.js (official site caching shell — standalone app installs via /contracts-builder-app/)
-  const swJs = `const CACHE_NAME = 'cbp-site-v2';
+  const swJs = `const CACHE_NAME = 'cbp-site-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -1039,6 +1056,7 @@ const CORE_ASSETS = [
   './js/app.js',
   './js/builder.js',
   './js/calculators.js',
+  './js/ads-config.js',
   './assets/icon.svg',
   './manifest.webmanifest'
 ];
